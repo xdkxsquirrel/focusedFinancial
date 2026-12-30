@@ -1,0 +1,40 @@
+# PROGRESS.md — Architectural & Interface Log
+
+Append-only log of completed tasks, architectural decisions, public interfaces, and verification conventions for downstream agents.
+
+---
+
+## Architecture Overview
+
+* **`src/focused_financial/engine/` (Pure Python Domain Core):** Self-contained investing rules, SEC EDGAR HTTP client & gzip cache, XBRL/R-page financial statement extractors, company classification, mandatory eligibility gates, 10-year FCFE DCF & DDM valuation engine, 100-point investability ranking, dividend ETF screening (SCHD, VIG, VYM), qualitative judgment & management tracker, Markdown worksheet exporter, and SQLite persistence. Zero Tkinter or GUI imports.
+* **`src/focused_financial/ui/` (Thin Tkinter / `ttk` Desktop Presentation Layer):** Dark-themed native desktop UI with Single-Company Analyzer, S&P 500 & Investability Ranking, Dividend ETFs, Judgment & Management, Embedded Matplotlib Charts, and Rules/Settings views. Uses background worker threads + `queue.Queue` + `root.after(...)` polling to keep the UI responsive and thread-safe.
+* **`src/focused_financial/app.py` (Composition Root & Entrypoint):** Handles PyInstaller frozen vs. source path resolution, CLI flags (`--headless-smoke`), dependency wiring, and Tkinter root startup.
+* **`packaging/`:** Version-controlled PyInstaller `.spec` build configuration and desktop assets for producing standalone Windows `FocusedFinancial.exe` binaries requiring no Python installation.
+* **`tests/`:** Automated offline `pytest` unit/integration suites plus AST clean-code and architectural boundary guardrails (`tests/test_architecture_guardrails.py`).
+
+## Legacy Prototype Note
+
+* Existing root prototype files (`main.py`, `get_data.py`, `process_data.py`, `graph.py`, `edgarScraper/`, `graphDisplay/`, `notes.txt`, `requirements.txt`) predate this architecture and will be retired or archived during the Milestone 1 foundation tasks.
+
+## Build, Lint, Test & Packaging Conventions
+
+* Lint & Complexity: `.venv\Scripts\python.exe -m ruff check src tests`
+* Format Check: `.venv\Scripts\python.exe -m ruff format --check src tests`
+* Type Check: `.venv\Scripts\python.exe -m mypy src`
+* Full Test Suite: `.venv\Scripts\python.exe -m pytest -v`
+* Build Standalone `.exe`: `.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean packaging/focused_financial.spec`
+* Smoke Test `.exe`: `dist\FocusedFinancial.exe --headless-smoke`
+
+---
+
+## Task Log
+
+### Process Bootstrap — Establish autonomous GitHub-issue workflow & product specification
+* **Date:** 2026-12-30
+* **Changes:**
+  * Added `AGENTS.md` and `CLAUDE.md` defining Planner/Worker GitHub Issue workflow, Pythonic clean-code rules (<= 35-line functions, cohesive classes, strict `mypy` typing, `ruff` complexity checks, AST architectural guardrails), Tkinter boundary isolation, and PyInstaller standalone executable standards.
+  * Added `.github/ISSUE_TEMPLATE/agent-task.md` canonical issue schema.
+  * Initialized `PROGRESS.md` architectural and interface log.
+  * Authored comprehensive product & architecture specification in `README.md` with Mermaid architecture, pipeline, concurrency, schema, and workflow diagrams.
+* **Public Interfaces / Packages Available:**
+  * Process & specification complete; package scaffolding (`pyproject.toml`, `src/focused_financial/`, `tests/`, `packaging/`) queued for Milestone 1 GitHub Issues.
