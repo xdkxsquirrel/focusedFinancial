@@ -60,3 +60,12 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * Added synthetic self-tests confirming every violation detector triggers on regressions while allowing compliant 35-line functions with docstrings and blank lines.
 * **Public Interfaces / Test Guardrails Available:**
   * `tests/test_architecture_guardrails.py` (`find_forbidden_imports`, `count_function_code_lines`, `find_oversized_functions`, `check_module_size`, `has_future_annotations`) — runs automatically in `pytest -v`.
+
+### Issue #6 — Implement frozen-aware runtime path resolver and settings loader (`engine/paths.py`)
+* **Date:** 2026-12-30
+* **Changes:**
+  * Added `src/focused_financial/engine/paths.py` providing frozen `RuntimePaths` (with `ensure_writable_dirs`), injectable `PathResolveContext`, and deterministic `resolve_runtime_paths` supporting `FOCUSED_FINANCIAL_DATA_DIR`, frozen portable sibling `data/`, frozen standard `%LOCALAPPDATA%\FocusedFinancial\` (never inside `sys._MEIPASS`), and source `<repo>/data/` modes.
+  * Added atomic UTF-8 JSON settings helpers (`load_settings`, `save_settings`) with safe recovery on missing/corrupt files, plus `resolve_edgar_identity` honoring `EDGAR_IDENTITY` over `settings.json`.
+  * Added `tests/test_paths.py` covering all four path resolution modes, `_MEIPASS` separation, directory creation, atomic settings persistence, and EDGAR identity precedence.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.paths`: `RuntimePaths`, `PathResolveContext`, `resolve_runtime_paths`, `load_settings`, `save_settings`, `resolve_edgar_identity`, and path/env constants.
