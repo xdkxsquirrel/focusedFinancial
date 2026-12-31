@@ -69,3 +69,11 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * Added `tests/test_paths.py` covering all four path resolution modes, `_MEIPASS` separation, directory creation, atomic settings persistence, and EDGAR identity precedence.
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.paths`: `RuntimePaths`, `PathResolveContext`, `resolve_runtime_paths`, `load_settings`, `save_settings`, `resolve_edgar_identity`, and path/env constants.
+
+### Issue #7 — Implement core numeric, date, and JSON serialization helpers (`engine/util.py`)
+* **Date:** 2026-12-30
+* **Changes:**
+  * Added `src/focused_financial/engine/util.py` implementing strictly typed UTC/date helpers (`utcnow`, `utcnow_iso`, `parse_iso_datetime`, `parse_date`, `days_between`, `one_year_before`), numeric guards & financial math (`is_number`, `safe_div`, `clamp`, `floor_cents`, positive-endpoint `cagr`), USD/percent/multiple formatters (`fmt_money`, `fmt_pct`, `fmt_ratio`), and recursive `json_safe` sanitization (converting dataclasses, Enums, dates, and mapping `NaN`/`Inf` to `None`).
+  * Added `tests/test_util.py` covering `bool`/`NaN`/`Inf` guards, IEEE-754 `floor_cents` precision boundaries, invalid CAGR endpoints, naive vs. aware ISO datetimes, formatting, and recursive `json_safe` serialization.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.util`: `utcnow`, `utcnow_iso`, `parse_iso_datetime`, `parse_date`, `days_between`, `one_year_before`, `is_number`, `safe_div`, `clamp`, `floor_cents`, `cagr`, `fmt_money`, `fmt_pct`, `fmt_ratio`, `json_safe`.
