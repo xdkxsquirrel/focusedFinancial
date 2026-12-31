@@ -116,3 +116,15 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.Store` (composed facade: `.db`, `.analyses`, `.screening`)
   * `focused_financial.engine.screening_store`: `DividendListWrite`, `ScreeningStore`, `Store`.
+
+### Issue #12 — Wire composition root (`app.py`, `__main__.py`) and `--headless-smoke` CLI verification
+* **Date:** 2026-12-30
+* **Changes:**
+  * Added `src/focused_financial/app.py` implementing frozen `CliOptions`, `parse_args`, frozen `AppContext`, `build_app_context` (resolving paths, creating writable directories, loading `AppConfig`, initializing `Store`), `run_headless_smoke` (verifying all 7 SQLite tables and `sec_cache/` directory), and `main`.
+  * Added `src/focused_financial/__main__.py` enabling `python -m focused_financial`.
+  * Added `tests/test_app_smoke.py` covering CLI parsing, error exits, in-process smoke pass/failure, and subprocess `python -m focused_financial --headless-smoke --data-dir <tmp_path>`.
+  * Verified live CLI smoke execution (`Focused Financial 0.1.0 headless smoke OK ...`, exit code `0`).
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.app`: `CliOptions`, `AppContext`, `parse_args`, `build_app_context`, `run_headless_smoke`, `main`, `EXIT_OK`, `EXIT_FAILURE`.
+  * CLI entrypoint `python -m focused_financial [--headless-smoke] [--data-dir <path>]`.
+  * Milestone 1 (`epic:bootstrap-foundation`) complete across foundation, AST guardrails, config, SQLite persistence, and CLI smoke entrypoint.
