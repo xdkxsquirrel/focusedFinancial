@@ -87,3 +87,12 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.errors`: `FocusedFinancialError`, `SecClientError`, `AnalysisError`, `ValuationError`, `ValidationError`, `StorageError`.
   * `focused_financial.engine.models`: `CompanyKind`, `GateStatus`, `DecisionCode`, `ManualSection`, `TrendDirection`, `ConvictionLevel`, `MosPolicy`, `FilingRef`, `GateResult`, `DecisionOutcome`, `AnalysisSummary`, `ManualEntry`, `JudgmentRecord`, `IndexMemberRecord`.
+
+### Issue #9 — Implement centralized investing policy constants and immutable `AppConfig` (`engine/config.py`)
+* **Date:** 2026-12-30
+* **Changes:**
+  * Added `src/focused_financial/engine/config.py` centralizing all binding financial-strength gate limits (Ordinary `4.0x`, REIT R1–R4, Bank K1–K4), governance gate bounds, Big Five & Section 14 red-flag thresholds, CAPM/DDM/Town/Bear-Bull valuation defaults, immutable `MOS_POLICIES` (`MappingProxyType`), SEC fair-access rate-limit/TTL constants, and dividend screening thresholds with inline rationale comments.
+  * Implemented immutable `@dataclass(frozen=True) class AppConfig` and `load_app_config(paths, env)` supporting safe environment overrides (`FOCUSED_FINANCIAL_*`) and `resolve_edgar_identity`.
+  * Added `tests/test_config.py` verifying constant values, `MOS_POLICIES` and `AppConfig` immutability, valid env overrides, and graceful invalid-env fallbacks.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.config`: `AppConfig`, `load_app_config`, `MOS_POLICIES`, `DDM_KINDS`, and centralized rule/freshness/rate-limit constants.
