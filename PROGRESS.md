@@ -128,3 +128,11 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * `focused_financial.app`: `CliOptions`, `AppContext`, `parse_args`, `build_app_context`, `run_headless_smoke`, `main`, `EXIT_OK`, `EXIT_FAILURE`.
   * CLI entrypoint `python -m focused_financial [--headless-smoke] [--data-dir <path>]`.
   * Milestone 1 (`epic:bootstrap-foundation`) complete across foundation, AST guardrails, config, SQLite persistence, and CLI smoke entrypoint.
+
+### Issue #22 — Implement rate-limited, gzip disk-cached SEC EDGAR client (`engine/sec_client.py`)
+* **Date:** 2026-12-30
+* **Changes:**
+  * Added `src/focused_financial/engine/sec_client.py` implementing narrow exceptions (`SecNotFoundError`, `IdentityMissingError`), frozen `HttpResponse`, `HttpTransport` protocol + `RequestsTransport`, thread-safe `_RateLimiter` (<= 10 req/s), atomic SHA-1 `.gz` disk caching with TTL/force/bypass and oldest-first `prune_cache`, and `SecClient` (`get_bytes`, `get_text`, `get_json`, `prune_cache`) with bounded 429/5xx exponential backoff retries.
+  * Added `tests/test_sec_client.py` covering missing identity rejection, fake-clock rate-limit spacing, gzip cache hit/TTL expiry/force/`cache=False`, 404 vs. 429/503 retries, and oldest-first cache eviction.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.sec_client`: `SecClient`, `HttpResponse`, `HttpTransport`, `RequestsTransport`, `SecNotFoundError`, `IdentityMissingError`.
