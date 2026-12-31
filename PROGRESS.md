@@ -144,3 +144,11 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * Added `tests/test_text.py` covering hidden block stripping, HTML entities, punctuation normalization, word-boundary clipping with ellipses, and sentence boundary isolation.
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.text`: `html_to_text`, `snippet`, `sentence_around`, `DEFAULT_SNIPPET_WIDTH`, `DEFAULT_SENTENCE_LIMIT`.
+
+### Issue #24 — Implement ticker normalization, CIK lookup, and SEC filing discovery (`engine/filings.py`)
+* **Date:** 2026-12-30
+* **Changes:**
+  * Added `src/focused_financial/engine/filings.py` implementing `TickerNotFoundError`, `normalize_ticker`, `is_valid_ticker`, frozen `Filing` (with `accession_nodash`, `directory_url`, `url`, `index_url`, `to_ref`), `lookup_cik` (handling dot/hyphen/compact share-class matches), `get_submissions`, `latest_filings` (covering `10-K`/`10-KT`/`10-K405`, `10-Q`/`10-QT`, `DEF 14A`/`DEF 14C` across recent and up to 4 overflow archive blocks), `latest_financial_filing`, and `company_profile`.
+  * Added `tests/test_filings.py` with offline routed `SecClient` fixtures testing ticker normalization/validation, `BRK.B`/`BRKB` CIK matching, missing ticker errors, archive pagination, `latest_financial_filing`, and profile extraction.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.filings`: `Filing`, `TickerNotFoundError`, `normalize_ticker`, `is_valid_ticker`, `lookup_cik`, `get_submissions`, `latest_filings`, `latest_financial_filing`, `company_profile`.
