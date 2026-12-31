@@ -136,3 +136,11 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * Added `tests/test_sec_client.py` covering missing identity rejection, fake-clock rate-limit spacing, gzip cache hit/TTL expiry/force/`cache=False`, 404 vs. 429/503 retries, and oldest-first cache eviction.
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.sec_client`: `SecClient`, `HttpResponse`, `HttpTransport`, `RequestsTransport`, `SecNotFoundError`, `IdentityMissingError`.
+
+### Issue #23 — Implement SEC HTML plain-text extraction and snippet helpers (`engine/text.py`)
+* **Date:** 2026-12-30
+* **Changes:**
+  * Added `src/focused_financial/engine/text.py` implementing `html_to_text` (stripping `<script>`, `<style>`, and `<ix:header>` hidden iXBRL blocks, decoding entities, normalizing typographic quotes/dashes/spaces, and collapsing whitespace), word-trimmed `snippet`, and bounded `sentence_around`.
+  * Added `tests/test_text.py` covering hidden block stripping, HTML entities, punctuation normalization, word-boundary clipping with ellipses, and sentence boundary isolation.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.text`: `html_to_text`, `snippet`, `sentence_around`, `DEFAULT_SNIPPET_WIDTH`, `DEFAULT_SENTENCE_LIMIT`.
