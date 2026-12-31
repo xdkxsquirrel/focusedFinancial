@@ -77,3 +77,13 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * Added `tests/test_util.py` covering `bool`/`NaN`/`Inf` guards, IEEE-754 `floor_cents` precision boundaries, invalid CAGR endpoints, naive vs. aware ISO datetimes, formatting, and recursive `json_safe` serialization.
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.util`: `utcnow`, `utcnow_iso`, `parse_iso_datetime`, `parse_date`, `days_between`, `one_year_before`, `is_number`, `safe_div`, `clamp`, `floor_cents`, `cagr`, `fmt_money`, `fmt_pct`, `fmt_ratio`, `json_safe`.
+
+### Issue #8 — Define immutable domain models, enums, and exceptions (`engine/errors.py`, `engine/models.py`)
+* **Date:** 2026-12-30
+* **Changes:**
+  * Added `src/focused_financial/engine/errors.py` defining narrow domain exceptions inheriting from `FocusedFinancialError` (`SecClientError`, `AnalysisError`, `ValuationError`, `ValidationError`, `StorageError`).
+  * Added `src/focused_financial/engine/models.py` defining canonical `StrEnum` states (`CompanyKind`, `GateStatus`, `DecisionCode`, `ManualSection`, `TrendDirection`, `ConvictionLevel`) and `@dataclass(frozen=True)` contracts (`MosPolicy`, `FilingRef`, `GateResult`, `DecisionOutcome`, `AnalysisSummary`, `ManualEntry`, `JudgmentRecord`, `IndexMemberRecord`) using immutable `tuple` sequence defaults.
+  * Added `tests/test_models.py` verifying exception hierarchy, enum wire values, frozen immutability, and `asdict` / `json_safe` compatibility.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.errors`: `FocusedFinancialError`, `SecClientError`, `AnalysisError`, `ValuationError`, `ValidationError`, `StorageError`.
+  * `focused_financial.engine.models`: `CompanyKind`, `GateStatus`, `DecisionCode`, `ManualSection`, `TrendDirection`, `ConvictionLevel`, `MosPolicy`, `FilingRef`, `GateResult`, `DecisionOutcome`, `AnalysisSummary`, `ManualEntry`, `JudgmentRecord`, `IndexMemberRecord`.
