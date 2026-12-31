@@ -106,3 +106,13 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.db`: `EXPECTED_TABLES`, `DDL`, `SQLITE_TIMEOUT_SECONDS`, `SqliteDatabase`.
   * `focused_financial.engine.store`: `AnalysisStore` (`save_analysis`, `get_analysis`, `list_summaries`, `delete_analysis`, `iter_results`, `update_scores`, `history`, `get_manual`, `set_manual`, `clear_manual`, `get_filing_cache`, `set_filing_cache`).
+
+### Issue #11 — Implement index, dividend, and append-only judgment store plus `Store` facade (`engine/screening_store.py`)
+* **Date:** 2026-12-30
+* **Changes:**
+  * Added `src/focused_financial/engine/screening_store.py` providing frozen `DividendListWrite`, `ScreeningStore` (index constituent replacement/summary, dividend merge/replace, atomic 3-table `save_dividend_list`, and append-only qualitative judgments with SQL window-function top-2 `latest_judgments` and deletion), and unified `Store(db_path)` facade composing `db`, `analyses`, and `screening`.
+  * Re-exported `Store` from `src/focused_financial/engine/__init__.py`.
+  * Added `tests/test_screening_store.py` verifying index membership, dividend merge/replace, atomic 3-table rollback via SQLite trigger, append-only judgment ordering/top-2 windowing/deletion, and unified `Store` composition.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.Store` (composed facade: `.db`, `.analyses`, `.screening`)
+  * `focused_financial.engine.screening_store`: `DividendListWrite`, `ScreeningStore`, `Store`.
