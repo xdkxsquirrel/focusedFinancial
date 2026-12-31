@@ -96,3 +96,13 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * Added `tests/test_config.py` verifying constant values, `MOS_POLICIES` and `AppConfig` immutability, valid env overrides, and graceful invalid-env fallbacks.
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.config`: `AppConfig`, `load_app_config`, `MOS_POLICIES`, `DDM_KINDS`, and centralized rule/freshness/rate-limit constants.
+
+### Issue #10 — Implement SQLite WAL schema and core analysis/manual/cache store (`engine/db.py`, `engine/store.py`)
+* **Date:** 2026-12-30
+* **Changes:**
+  * Added `src/focused_financial/engine/db.py` defining `EXPECTED_TABLES`, WAL-mode `DDL` across all 7 tables (`analyses`, `analysis_log`, `manual_inputs`, `index_members`, `dividends`, `filing_cache`, `judgments`) with indexes, and `SqliteDatabase` transactional context manager wrapping `sqlite3.Error` into `StorageError` with rollback safety.
+  * Added `src/focused_financial/engine/store.py` implementing `AnalysisStore` (no global singletons) covering analysis upserts with change-only `analysis_log` appends, non-logging `update_scores`, listing/streaming/deleting analyses, `ManualSection`-validated filing-pinned manual overrides, and extracted `filing_cache`.
+  * Added `tests/test_store.py` verifying WAL mode, all 7 tables, transaction rollbacks, `StorageError` wrapping, change-only decision logging, `json_safe` sanitization, manual override validation, and filing cache round-trips.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.db`: `EXPECTED_TABLES`, `DDL`, `SQLITE_TIMEOUT_SECONDS`, `SqliteDatabase`.
+  * `focused_financial.engine.store`: `AnalysisStore` (`save_analysis`, `get_analysis`, `list_summaries`, `delete_analysis`, `iter_results`, `update_scores`, `history`, `get_manual`, `set_manual`, `clear_manual`, `get_filing_cache`, `set_filing_cache`).
