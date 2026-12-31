@@ -38,3 +38,16 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * Authored comprehensive product & architecture specification in `README.md` with Mermaid architecture, pipeline, concurrency, schema, and workflow diagrams.
 * **Public Interfaces / Packages Available:**
   * Process & specification complete; package scaffolding (`pyproject.toml`, `src/focused_financial/`, `tests/`, `packaging/`) queued for Milestone 1 GitHub Issues.
+
+### Issue #4 — Bootstrap `pyproject.toml`, `src/focused_financial` skeleton, and retire legacy prototype files
+* **Date:** 2026-12-30
+* **Changes:**
+  * Removed remaining legacy root prototype file (`requirements.txt`; earlier Dash/Excel scripts already retired on `main`).
+  * Added `pyproject.toml` configuring `setuptools` `src/` package layout (`focused-financial==0.1.0`, `requires-python >= 3.11`), lean runtime deps (`requests`, `yfinance`, `matplotlib`), dev toolchain (`pytest`, `ruff`, `mypy`, `pyinstaller`, `types-requests`), Ruff rules (`E/W/F/I/B/UP/SIM/C901/PLR0912/PLR0913/D`, `max-complexity = 8`, `max-args = 5`, Google docstrings), strict `mypy`, and `pytest`.
+  * Created package skeleton: `src/focused_financial/__init__.py` (`__version__ = "0.1.0"`), `src/focused_financial/engine/__init__.py`, and `src/focused_financial/ui/__init__.py`.
+  * Added `tests/test_bootstrap.py` verifying package version, required workflow state files, and legacy prototype retirement.
+* **Public Interfaces / Packages Available:**
+  * `focused_financial` (`__version__: str = "0.1.0"`)
+  * `focused_financial.engine` (pure domain package root)
+  * `focused_financial.ui` (Tkinter presentation package root)
+  * Editable `.venv` dev environment verified with `ruff`, `mypy`, and `pytest`.
