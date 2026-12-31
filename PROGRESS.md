@@ -152,3 +152,11 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * Added `tests/test_filings.py` with offline routed `SecClient` fixtures testing ticker normalization/validation, `BRK.B`/`BRKB` CIK matching, missing ticker errors, archive pagination, `latest_financial_filing`, and profile extraction.
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.filings`: `Filing`, `TickerNotFoundError`, `normalize_ticker`, `is_valid_ticker`, `lookup_cik`, `get_submissions`, `latest_filings`, `latest_financial_filing`, `company_profile`.
+
+### Issue #25 — Implement XBRL `CompanyFacts` accessor and TTM window builder (`engine/xbrl.py`)
+* **Date:** 2026-12-31
+* **Changes:**
+  * Added `src/focused_financial/engine/xbrl.py` implementing frozen `Fact` (`is_instant`, `duration_days`, `is_annual`), `TTMWindow` (`describe`), `TTMValue`, and cached `CompanyFacts` supporting `us-gaap` and `dei` namespaces, 10-K/10-Q filtering with latest-filed restatement precedence, `raw_facts` (for split detection), `facts`, `annual`, `instants`, `instant_at`, `latest_instant`, `flow_at`, `fiscal_year_label`, and `ttm` (`FY + YTD - prior YTD`, 10-K-only fallback, and conservative missing-prior-YTD mode).
+  * Added `tests/test_xbrl.py` testing restatement precedence, non-periodic form filtering, 10-K vs. `FY + YTD - prior YTD` TTM math, conservative vs. incomplete missing-prior-YTD behavior, multi-concept priority fallback, instant tolerance matching, and DEI share lookup.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.xbrl`: `COMPANY_FACTS_URL`, `Fact`, `TTMWindow`, `TTMValue`, `CompanyFacts`.
