@@ -51,3 +51,12 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * `focused_financial.engine` (pure domain package root)
   * `focused_financial.ui` (Tkinter presentation package root)
   * Editable `.venv` dev environment verified with `ruff`, `mypy`, and `pytest`.
+
+### Issue #5 — Add automated AST architecture and clean-code guardrail tests
+* **Date:** 2026-12-30
+* **Changes:**
+  * Added `tests/test_architecture_guardrails.py` mechanically auditing all `.py` modules under `src/focused_financial/` via Python's `ast` module.
+  * Enforces five mandatory rules on every `pytest` run: zero Tkinter/UI imports in `src/focused_financial/engine/` (absolute and relative), zero direct `sqlite3` imports in `src/focused_financial/ui/`, hard 35-line executable body cap per function/method (excluding docstrings, comments, and blank lines), hard 350-line module size cap, and `from __future__ import annotations` presence on all non-empty modules.
+  * Added synthetic self-tests confirming every violation detector triggers on regressions while allowing compliant 35-line functions with docstrings and blank lines.
+* **Public Interfaces / Test Guardrails Available:**
+  * `tests/test_architecture_guardrails.py` (`find_forbidden_imports`, `count_function_code_lines`, `find_oversized_functions`, `check_module_size`, `has_future_annotations`) — runs automatically in `pytest -v`.
