@@ -116,3 +116,11 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.Store` (composed facade: `.db`, `.analyses`, `.screening`)
   * `focused_financial.engine.screening_store`: `DividendListWrite`, `ScreeningStore`, `Store`.
+
+### Issue #22 — Implement rate-limited, gzip disk-cached SEC EDGAR client (`engine/sec_client.py`)
+* **Date:** 2026-12-30
+* **Changes:**
+  * Added `src/focused_financial/engine/sec_client.py` implementing narrow exceptions (`SecNotFoundError`, `IdentityMissingError`), frozen `HttpResponse`, `HttpTransport` protocol + `RequestsTransport`, thread-safe `_RateLimiter` (<= 10 req/s), atomic SHA-1 `.gz` disk caching with TTL/force/bypass and oldest-first `prune_cache`, and `SecClient` (`get_bytes`, `get_text`, `get_json`, `prune_cache`) with bounded 429/5xx exponential backoff retries.
+  * Added `tests/test_sec_client.py` covering missing identity rejection, fake-clock rate-limit spacing, gzip cache hit/TTL expiry/force/`cache=False`, 404 vs. 429/503 retries, and oldest-first cache eviction.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.sec_client`: `SecClient`, `HttpResponse`, `HttpTransport`, `RequestsTransport`, `SecNotFoundError`, `IdentityMissingError`.
