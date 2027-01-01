@@ -210,3 +210,14 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.history`: `detect_splits`, `annual_history`, `ttm_items`.
   * `focused_financial.engine.history_concepts`: US-GAAP/DEI concept priority tuples, `SPLIT_RATIOS`, `ANNUAL_FLOW_SPEC`, `ANNUAL_INSTANT_SPEC`, `TTM_METRICS_SPEC`, `detect_splits`, `split_factor`.
+
+### Issue #31 — Implement 10-K cover share-class parser and governance scanner (`engine/governance_cover.py`, `engine/governance.py`)
+* **Date:** 2026-12-31
+* **Changes:**
+  * Added `src/focused_financial/engine/governance_cover.py` defining frozen `ShareClass`, iXBRL cover-page share-class extraction (`cover_share_classes`, handling `scale`, comma-decimals, non-voting labels/titles, and non-common member filtering), `humanize_member`, `class_letter`, and `listed_class_tickers`.
+  * Added `src/focused_financial/engine/governance_patterns.py` and `src/focused_financial/engine/governance_scan.py` implementing frozen `Signal` and `scan_text` covering `controlled_company`, `super_voting`, `low_vote`, `board_control`, `fixed_voting_power`, `dual_class`, and `non_voting_public`, with false-positive filters for negated/former structures, blank-check preferred, preferred-stock voting rights, 5%-holder share classes, and single-transaction voting pledges.
+  * Added `src/focused_financial/engine/governance.py` defining `DETECTOR_VERSION`, frozen `GovernanceResult`, and `decide_governance` enforcing binding `FAIL` / `UNVERIFIED` / `PASS` rules and re-exporting the full governance API.
+  * Added `tests/test_governance.py` covering iXBRL cover parsing, listed ticker pairs, all five binding `FAIL` triggers, `UNVERIFIED` multi-class and unreadable-10-K flows, and false-positive/context `PASS` filters.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.governance_cover`: `ShareClass`, `cover_share_classes`, `listed_class_tickers`, `humanize_member`, `class_letter`.
+  * `focused_financial.engine.governance`: `DETECTOR_VERSION`, `Signal`, `GovernanceResult`, `scan_text`, `decide_governance`, plus `ShareClass`, `cover_share_classes`, `listed_class_tickers` re-exports.
