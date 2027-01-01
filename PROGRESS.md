@@ -266,3 +266,13 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * Added `tests/test_explain.py` verifying `CANDIDATE`, `WATCH_LIST` drop math, `DO_NOT_INVEST_YET` blockers, `DO_NOT_INVEST` debt thresholds & governance quotations, and failing-judgment overrides.
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.explain`: `explain_decision`, `EVIDENCE_KINDS`, `STATUS_ORDER`, `DEBT_GATE_NAME`, `GATE_NAMES`, `GOV_GATE_NAME`.
+
+### Issue #49 — Implement qualitative judgment validator, direction indicators, and review-due engine (`engine/judgment.py`)
+* **Date:** 2026-12-31
+* **Changes:**
+  * Added `src/focused_financial/engine/judgment_indicators.py` implementing offline business-direction indicators (`direction_indicators`: sales CAGR, YTD sales & operating margin momentum, operating/gross/FCF margin & ROIC/ROE shifts, share count, total debt, goodwill share) and Buffett's retained-earnings `one_dollar_test`.
+  * Added `src/focused_financial/engine/judgment.py` defining canonical 7 qualitative `DIMENSIONS` (B1/B2/B5/S1), `SCORES`, `TRENDS`, `CONVICTION`, `MANAGEMENT_KEYS`, `REVIEW_EVENT_TAGS`, strict `clean_review` (raising `ValidationError`), `has_failing_rating` & `effective_decision` (score `1` -> `DecisionCode.DO_NOT_INVEST`), 4-trigger `review_due`, `summarize_reviews`, and re-exports of `direction_indicators` and `one_dollar_test`.
+  * Added `tests/test_judgment.py` verifying validation guards, score-1 `DO_NOT_INVEST` override, all 4 review-due conditions, direction indicators, and the one-dollar retained-earnings test.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.judgment`: `DIMENSIONS`, `DIMENSION_KEYS`, `SCORES`, `TRENDS`, `CONVICTION`, `MANAGEMENT_KEYS`, `REVIEW_EVENT_TAGS`, `clean_review`, `has_failing_rating`, `effective_decision`, `review_due`, `summarize_reviews`, `direction_indicators`, `one_dollar_test`.
+  * `focused_financial.engine.judgment_indicators`: `direction_indicators`, `one_dollar_test`.
