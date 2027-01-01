@@ -356,3 +356,15 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * Added `tests/test_index_members.py` verifying Wikipedia parsing, synthetic in-memory `.xlsx` parsing and XXE blocking, Wikipedia -> SPY fallback, neutral User-Agent headers, and sanity-count rejection offline.
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.index_members`: `INDEX_NAME`, `WIKIPEDIA_URL`, `SPY_HOLDINGS_URL`, `INDEX_USER_AGENT`, `MIN_MEMBERS`, `MAX_MEMBERS`, `CUSIP_LENGTH`, `IndexFetchError`, `Member`, `parse_wikipedia`, `parse_spy_holdings`, `fetch_sp500`.
+
+### Issue #68 — Implement smart annual dividend rate, special/variable/suspended, and 10-K cross-check engine (`engine/dividends*.py`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added `src/focused_financial/engine/dividends_schedule.py` (235 lines) defining documented dividend cadence constants (`FREQUENCIES`, `RECENT_GAPS`, `SPECIAL_MULTIPLE`, `FALL_BACK`, `MINOR_SHARE`, `EARLY_SHARE`, `VARIABLE_CHANGES`, `LATE_DAYS`, `YEAR_DAYS`, `CHECK_GAP`, `SEC_MAX_AGE_DAYS`) and schedule/pattern detectors (`normalize_events`, `detect_frequency`, `detect_schedule`, `find_minor_payments`, `find_special_payments`, `is_variable_payer`, `year_payments_up_to`, `find_schedule_holes`).
+  * Added `src/focused_financial/engine/dividends_check.py` (226 lines) implementing default assessment creation, recent 10-K missing-history fallback (`assess_missing_history`), schedule-hole commentary (`note_missing_holes`), split-aware fiscal-year 10-K cross-checks (`cross_check_sec`, `finalize_assessment`), special-dividend note recording (`record_recent_specials`), and 10-K declared DPS extraction (`sec_dividend_facts`).
+  * Added `src/focused_financial/engine/dividends.py` (275 lines) implementing `assess_dividends` (monthly/quarterly indicated rates with confirmed-raise vs. special separation, semiannual/annual trailing-year sums, variable-payer detection and late TTM handling, overdue suspension, minor artifact exclusion, and 10-K fallback/cross-check), `dividend_yield`, and re-exporting `sec_dividend_facts` and public constants.
+  * Added `tests/test_dividends.py` verifying monthly/quarterly raises, special/early/alternating exclusions, minor artifact filtering, semiannual/annual sums, variable/suspended transitions, 10-K fallback, split-skipped cross-checks, schedule holes, `sec_dividend_facts`, and `dividend_yield` offline.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.dividends`: `SOURCE`, `FREQUENCIES`, `RECENT_GAPS`, `SPECIAL_MULTIPLE`, `FALL_BACK`, `MINOR_SHARE`, `EARLY_SHARE`, `VARIABLE_CHANGES`, `LATE_DAYS`, `SPECIALS_SHOWN_DAYS`, `YEAR_DAYS`, `CHECK_GAP`, `SEC_MAX_AGE_DAYS`, `assess_dividends`, `sec_dividend_facts`, `dividend_yield`.
+  * `focused_financial.engine.dividends_schedule`: schedule, minor, special, variable, year-sum, and hole detectors.
+  * `focused_financial.engine.dividends_check`: `empty_assessment`, `is_recent_fy`, `is_close`, `assess_missing_history`, `note_missing_holes`, `cross_check_sec`, `finalize_assessment`, `record_recent_specials`, `sec_dividend_facts`.
