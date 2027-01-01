@@ -298,3 +298,13 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * Added `tests/test_market.py` verifying offline stubbed `MarketFetcher` happy path, frozen `MarketSnapshot`, ticker normalization (`BRK.B` -> `BRK-B`), invalid-ticker short-circuit, offline/rate-limit error degradation, unavailable-`yfinance` fallback, and `implied_shares` edge cases.
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.market`: `HISTORY_PERIOD`, `HISTORY_INTERVAL`, `PRICE_DECIMALS`, `DEFAULT_CURRENCY`, `DEFAULT_SOURCE`, `MarketSnapshot`, `MarketFetcher`, `YFinanceFetcher`, `get_market_data`, `implied_shares`.
+
+### Issue #52 — Implement 0-100 investability ranking scorer and tier comparator (`engine/ranking_pillars.py`, `engine/ranking.py`)
+* **Date:** 2026-12-31
+* **Changes:**
+  * Added `src/focused_financial/engine/ranking_pillars.py` implementing piecewise-linear clamped `interp`, `MISSING_SCORE` (`0.3` uncertainty cost), frozen `ComponentSpec` + `build_component`, and the Business Quality & Moat (`30` pts, substituting ROE for financial companies), Financial Strength (`20` pts, including `0.6` REIT/Bank replacement-gate PASS credit), and Owner Earnings & Management (`15` pts) scoring pillars.
+  * Added `src/focused_financial/engine/ranking.py` implementing the Big Five Growth (`10` pts, supporting both `bvps` and `book_value_per_share`) and Price & Margin of Safety (`25` pts, penalizing uncertain share bases) pillars, Section 14 red-flag (`-2` each, capped `-10`) and commodity-producer SIC (`-5`) deductions, `score_analysis`, `tier_of`, `ranking_sort_key` (strict Decision Tier first, descending score second), and `assign_ranks`.
+  * Added `tests/test_ranking.py` verifying `interp` clamping, `0.3` missing-evidence cost, financial ROE substitution & replacement-gate credit, red-flag cap and commodity deductions, uncertain-share price penalties, and tier-first sort precedence.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.ranking`: `SCORE_VERSION`, `MISSING_SCORE`, `FLAG_PENALTY`, `MAX_PENALTY`, `COMMODITY_PENALTY`, `PENALTY_FLAGS`, `TIERS`, `TIER_LABELS`, `PILLARS`, `interp`, `tier_of`, `score_analysis`, `ranking_sort_key`, `assign_ranks`.
+  * `focused_financial.engine.ranking_pillars`: `MISSING_SCORE`, `ComponentSpec`, `interp`, `build_component`, `quality_pillar`, `strength_pillar`, `owner_pillar`.
