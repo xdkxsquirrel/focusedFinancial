@@ -405,3 +405,15 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.listing`: `MANAGEMENT_CACHE_PREFIX`, `JUDGMENT_FAIL_DECISION`, `JUDGMENT_FAIL_LABEL`, `JUDGMENT_FAIL_TONE`, `JUDGMENT_FAIL_TIER`, `management_cache_key`, `rescore_stored`, `list_ranked_analyses`.
   * Milestone 4 (`epic:batch-and-dividends`) complete across bulk market prefetch, S&P 500 constituent loader, smart dividend rate & 10-K cross-check engine, SEC Form N-PORT ETF holdings & price-confirmed ticker resolver, chunked cancellable batch runner, SCHD/VIG/VYM dividend screener orchestrator, and unified ranked listing/rescore service. The pure Python `engine/` domain core is now feature-complete and ready for Milestone 5 Tkinter desktop UI & PyInstaller packaging.
+
+### Issue #80 — Implement dark ttk theme palette and reusable Tkinter widgets (`ui/theme.py`, `ui/table_widget.py`, `ui/widgets.py`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added `src/focused_financial/ui/theme.py` (202 lines) defining typography constants, immutable `Palette` / `DARK_PALETTE` (`#1e1e2e` canvas, `#2a2a3e` cards, `#313244` surfaces, semantic green/red/amber/blue badges), `tone_colors`, and `apply_dark_theme(root)` configuring `clam` `ttk.Style` across frames, cards, labels, buttons, inputs, notebooks, scrollbars, progressbars, and treeviews.
+  * Added `src/focused_financial/ui/table_widget.py` (201 lines) implementing `Anchor`, frozen `ColumnSpec` and `TreeRow`, and `SortableTreeview` with scrollbars, semantic row tags, missing-always-last numeric/string click sorting, and selection/activation callbacks.
+  * Added `src/focused_financial/ui/widgets.py` (125 lines) implementing `ScrollableFrame` (vertical canvas + scrollbar + mousewheel hooks), `StatCard` (dark KPI card), `StatusBadge` (semantic pill badge), and re-exporting `SortableTreeview`, `ColumnSpec`, `TreeRow`, and `Anchor`.
+  * Added `tests/test_ui_theme_widgets.py` verifying dark styling, semantic tone mapping, scrollable/KPI/badge widgets, and numeric/string/missing-last Treeview sorting + callbacks headlessly via withdrawn `tk.Tk()`.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.ui.theme`: `DARK_PALETTE`, `Palette`, `FONT_FAMILY`, `MONO_FONT_FAMILY`, `FONT_BODY`, `FONT_SMALL`, `FONT_HEADING`, `FONT_TITLE`, `FONT_KPI`, `FONT_BADGE`, `TREE_ROW_HEIGHT`, `tone_colors`, `apply_dark_theme`.
+  * `focused_financial.ui.widgets`: `Anchor`, `ColumnSpec`, `TreeRow`, `SortableTreeview`, `ScrollableFrame`, `StatCard`, `StatusBadge`.
+  * `focused_financial.ui.table_widget`: `Anchor`, `ColumnSpec`, `TreeRow`, `SortableTreeview`.
