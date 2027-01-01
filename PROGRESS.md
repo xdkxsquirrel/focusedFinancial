@@ -290,3 +290,11 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * `focused_financial.engine.management_8k`: `EVENT_ITEMS`, `EVENT_YEARS`, `MAX_EVENTS`, `classify_8k_event`, `extract_8k_events`.
   * `focused_financial.engine.management_form4`: `INSIDER_DAYS`, `MAX_FORM4`, `filing_rows`, `archive_url`, `parse_form4_xml`, `extract_form4_trades`.
   * `focused_financial.engine.management_pvp`: `PVP_FIELDS`, `extract_proxy_pvp`.
+
+### Issue #51 — Implement optional yfinance market data provider and share-count helper (`engine/market.py`)
+* **Date:** 2026-12-31
+* **Changes:**
+  * Added `src/focused_financial/engine/market.py` implementing frozen `MarketSnapshot`, `MarketFetcher` protocol, lazy-imported `YFinanceFetcher` (normalizing tickers via `normalize_ticker`, extracting price/fast_info fallback, UTC `price_date`, `market_cap`, `beta`, 10-year monthly closes, and stock splits while catching narrow provider/`YFException` errors into `MarketSnapshot.error`), `get_market_data` (validating tickers and gracefully handling offline exceptions), and `implied_shares(market_cap, price)`.
+  * Added `tests/test_market.py` verifying offline stubbed `MarketFetcher` happy path, frozen `MarketSnapshot`, ticker normalization (`BRK.B` -> `BRK-B`), invalid-ticker short-circuit, offline/rate-limit error degradation, unavailable-`yfinance` fallback, and `implied_shares` edge cases.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.market`: `HISTORY_PERIOD`, `HISTORY_INTERVAL`, `PRICE_DECIMALS`, `DEFAULT_CURRENCY`, `DEFAULT_SOURCE`, `MarketSnapshot`, `MarketFetcher`, `YFinanceFetcher`, `get_market_data`, `implied_shares`.
