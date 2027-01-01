@@ -492,3 +492,15 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * `focused_financial.ui.gate_panels`: `GateAuditPanels`, `ManualDialogLauncher`, `financial_section_for_kind`.
   * `focused_financial.ui.valuation_panel`: `ValuationPanel`.
   * `focused_financial.ui.gate_valuation_rows`: `POLICY_OPTIONS`, `SCENARIO_COLS`, `ValuationFormRaw`, `financial_section_for_kind`, `gate_manual_tag`, `format_financial_gate_lines`, `format_governance_gate_lines`, `scenario_rows`, `valuation_summary_texts`, `build_valuation_overrides`.
+
+### Issue #88 — Implement S&P 500 and custom batch Ranking view (`ui/ranking_filters.py`, `ui/ranking_bars.py`, `ui/ranking_view.py`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added `src/focused_financial/ui/ranking_filters.py` (191 lines) implementing immutable `RankingFilter`, deterministic `filter_ranked_rows` (Universe, Decision, Sector, Ticker/Name search, `exclude_commodity`, `reviewed_only`, `review_due_only`), `collect_sectors`, `format_judgment_cell`, `RANKING_COLS`, `ranked_tree_rows`, and `format_batch_status` (progress percent & ETA formatting from `BatchProgress`).
+  * Added `src/focused_financial/ui/ranking_bars.py` (173 lines) implementing cohesive `BatchControlBar` (`Refresh S&P 500 List`, `Screen S&P 500`, `Screen Custom Tickers...`, `Rescore Offline`, `Why Decision?`, `Reanalyze All`, `Stop`, determinate `ttk.Progressbar`, and ETA readout) and `RankingFilterBar` (Universe, Decision, dynamic Sector, Search, Hide Commodity, Reviewed Only, Review Due Only, and count label).
+  * Added `src/focused_financial/ui/ranking_view.py` (213 lines) implementing `RankingView(ttk.Frame)` composing `BatchControlBar`, `RankingFilterBar`, and `SortableTreeview` with async chunked `WorkerController` execution, live `BatchProgress` updates, cooperative `Stop` cancellation, `refresh_table()` reload hook, double-click `on_open_ticker(ticker)` navigation, `CustomTickersDialog` launch, and `WhyDecisionDialog` inspection.
+  * Added `tests/test_ui_ranking_view.py` verifying every `RankingFilter` dimension, table rendering, filtering, double-click navigation, `Why Decision?` modal wiring, offline rescore, and cancellable background batch progress/stop behavior headlessly via withdrawn `tk.Tk()`.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.ui.ranking_view`: `RankingView`, `CustomTickersLauncher`, `WhyDialogLauncher`.
+  * `focused_financial.ui.ranking_filters`: `RankingFilter`, `RANKING_COLS`, `UNIVERSE_OPTIONS`, `DECISION_OPTIONS`, `collect_sectors`, `filter_ranked_rows`, `format_judgment_cell`, `ranked_tree_rows`, `format_batch_status`.
+  * `focused_financial.ui.ranking_bars`: `BatchBarHandlers`, `BatchControlBar`, `RankingFilterBar`.
