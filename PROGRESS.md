@@ -200,3 +200,13 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * `focused_financial.engine.cashflow`: `FlowLine`, `AnnualCashFlow`, `CashFlowResult`, `CFO_CONCEPTS`, `CAPEX_CONCEPTS`, `CAPEX_AGGREGATE`, `SBC_CONCEPTS`, `cash_flow_from_statements`, `cash_flow_from_facts`.
   * `focused_financial.engine.cashflow_models`: row classifiers (`is_capex_row`, `is_mixed_capex_row`, `is_sbc_row`), `cash_outflow`, `roll_ttm`, `compute_fcf`, `cashflow_sections`, `entity_capex_rows`, `keyed_rows`.
   * `focused_financial.engine.cashflow_xbrl`: `cash_flow_from_facts`.
+
+### Issue #30 — Implement stock-split detection, annual history, and TTM items (`engine/history.py`)
+* **Date:** 2026-12-31
+* **Changes:**
+  * Added `src/focused_financial/engine/history_concepts.py` centralizing US-GAAP/DEI flow and balance-sheet concept tuples (`ANNUAL_FLOW_SPEC`, `ANNUAL_INSTANT_SPEC`, `TTM_METRICS_SPEC`, `SPLIT_RATIOS`) plus forward/reverse stock-split detection (`detect_splits`) and cumulative restatement multiplier (`split_factor`) built on `CompanyFacts.raw_facts`.
+  * Added `src/focused_financial/engine/history.py` implementing newest-first split-adjusted `annual_history` (including `ebit`, `free_cashflow`, `current_assets`, `current_liabilities`, `long_term_debt`, `equity`, `diluted_shares`, `bvps`, and `roe`), window-aligned `ttm_items` (including TTM revenue/operating income/interest/net income/EPS/SBC/dividends, YTD momentum, latest quarterly diluted shares, DEI cover shares, cash, and annualized quarterly DPS), and re-exporting `detect_splits`.
+  * Added `tests/test_history.py` verifying 25-for-1, 2-for-1, and 1-for-10 reverse split detection, split adjustment of pre-split diluted shares/EPS/BVPS, newest-first multi-year ordering, ROE computation, and `ttm_items` extraction.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.history`: `detect_splits`, `annual_history`, `ttm_items`.
+  * `focused_financial.engine.history_concepts`: US-GAAP/DEI concept priority tuples, `SPLIT_RATIOS`, `ANNUAL_FLOW_SPEC`, `ANNUAL_INSTANT_SPEC`, `TTM_METRICS_SPEC`, `detect_splits`, `split_factor`.
