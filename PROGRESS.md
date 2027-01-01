@@ -427,3 +427,13 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.ui.worker`: `POLL_INTERVAL_MS`, `ProgressEvent`, `CompletedEvent`, `ErrorEvent`, `CancelledEvent`, `WorkerEvent`, `WorkerCallbacks`, `TaskContext`, `WorkerController`.
   * `focused_financial.ui.services`: `PriceLookupFn`, `ServiceDeps`, `DesktopServices`.
+
+### Issue #82 — Implement reusable modal dialogs for Why-Decision, Manual Overrides, and Custom Tickers (`ui/dialogs.py`, `ui/manual_dialog.py`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added `src/focused_financial/ui/dialogs.py` (240 lines) implementing `parse_ticker_list` (splitting, normalizing, validating, and deduplicating free-form tickers), `configure_modal`, `WhyDecisionDialog` (rendering `explain_decision` ordered gates, blockers/pass thresholds, watch-list price guidance, cautions, and qualitative review overrides), `CustomTickersDialog` (multi-line ticker modal with inline validation), and `UnmatchedHoldingsDialog` (sortable ETF unmatched-holdings report).
+  * Added `src/focused_financial/ui/manual_dialog.py` (261 lines) implementing declarative `FieldSpec` / `SECTION_FIELDS` matching exact `gates.py` / `sector_gates.py` keys across all four gate sections (`ManualSection.FINANCIAL`, `REIT`, `BANK`, `GOVERNANCE`), `ManualDialogConfig`, pure `validate_manual_inputs`, and `ManualOverrideDialog` with required source notes, inline error reporting, and Save / Clear Override flows.
+  * Added `tests/test_ui_dialogs.py` verifying `parse_ticker_list`, all three dialogs in `ui/dialogs.py`, and `ManualOverrideDialog` validation, save, and clear flows across all 4 `ManualSection` modes headlessly via withdrawn `tk.Tk()`.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.ui.dialogs`: `parse_ticker_list`, `configure_modal`, `WhyDecisionDialog`, `CustomTickersDialog`, `UnmatchedHoldingsDialog`.
+  * `focused_financial.ui.manual_dialog`: `SECTION_FIELDS`, `FieldSpec`, `ManualDialogConfig`, `ManualOverrideDialog`, `validate_manual_inputs`.
