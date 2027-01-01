@@ -437,3 +437,13 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.ui.dialogs`: `parse_ticker_list`, `configure_modal`, `WhyDecisionDialog`, `CustomTickersDialog`, `UnmatchedHoldingsDialog`.
   * `focused_financial.ui.manual_dialog`: `SECTION_FIELDS`, `FieldSpec`, `ManualDialogConfig`, `ManualOverrideDialog`, `validate_manual_inputs`.
+
+### Issue #83 — Implement Score Breakdown, Big Five/Red Flags, 10-Year History, and Audit/Export sub-tabs (`ui/score_history_tabs.py`, `ui/research_audit_tabs.py`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added `src/focused_financial/ui/score_history_tabs.py` (236 lines) implementing `ScoreBreakdownPanel` (0–100 score & tier badge, 5 pillar progress bars, red-flag/commodity/missing deductions banner, and sortable component table) and `FinancialHistoryPanel` (newest-first 10-year split-adjusted income, cash flow, balance sheet, ROIC, ROE, and DPS table with raw numeric sort keys).
+  * Added `src/focused_financial/ui/research_audit_tabs.py` (282 lines) implementing `BigFiveAndFlagsPanel` (10/5/3/1-year Big Five CAGR table highlighting sub-10% `*` cells and `n/m` notes, ROIC summary strip, and Section 14 prompts/red-flag table) and `AuditLogAndExportPanel` (SEC EDGAR filing source table with clipboard URL copy, `analysis_log` state-transition table, and Markdown worksheet `.md` exporter with injectable `SavePathFn`).
+  * Added `tests/test_ui_analysis_tabs.py` verifying all four sub-tab panels across full and sparse/empty analyses, URL copy, and offline `.md` worksheet export headlessly via withdrawn `tk.Tk()`.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.ui.score_history_tabs`: `ScoreBreakdownPanel`, `FinancialHistoryPanel`.
+  * `focused_financial.ui.research_audit_tabs`: `BigFiveAndFlagsPanel`, `AuditLogAndExportPanel`, `SavePathFn`.
