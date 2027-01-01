@@ -329,3 +329,14 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * `focused_financial.engine.share_reconcile`: `NO_DEBT_MIN_INTEREST_USD`, `NO_DEBT_CFO_INTEREST_RATIO`, `ShareBasis`, `ShareReconcileInput`, `ValuationInput`, `corroborate_no_debt`, `price_below_per_share`, `reconcile_share_count`, `build_valuation_bundle`.
   * `focused_financial.engine.valuation_builder`: `ValuationInput`, `build_valuation_bundle`.
   * `focused_financial.engine.valuation_town`: `build_town_check`, `finalize_valuation`, `pct_input`, `market_field`, `big5_cagr`.
+
+### Issue #55 — Implement single-company end-to-end analysis orchestrator and live recalculator (`engine/analysis_extract.py`, `engine/analysis_serialize.py`, `engine/analysis.py`)
+* **Date:** 2026-12-31
+* **Changes:**
+  * Added `src/focused_financial/engine/analysis_extract.py` implementing `EXTRACT_VERSION`, `ENGINE_VERSION`, `PROXY_MAX_AGE_DAYS`, 6-hour/manual-override freshness checking (`is_analysis_fresh`), accession-keyed 10-K/proxy `filing_cache` helpers (`extract_tenk_cached`, `extract_proxy_cached`, `read_filings_bundle`), and balance-sheet/cash-flow XBRL reconciliation (`extract_debt_reconciled`, `extract_cashflow_reconciled`).
+  * Added `src/focused_financial/engine/analysis_serialize.py` implementing gate/cash-flow JSON round-trip serializers (`serialize_gate_payloads`, `gate_from_dict`, `cashflow_from_dict`), `build_analysis_record`, `attach_scoring_and_explanation`, and `summarize_analysis`.
+  * Added `src/focused_financial/engine/analysis.py` implementing immutable `AnalyzeContext`, full gate-first `analyze_company` (SEC discovery, XBRL `CompanyFacts`, cached 10-K/proxy extraction, debt/FCF reconciliation, `corroborate_no_debt`, governance/financial gates, valuation, `decide`, `score_analysis`, `explain_decision`, SQLite persistence), and zero-network `recalculate_valuation` (saving `ManualSection.VALUATION` overrides and updating decision/log/score/explanation completely offline).
+  * Added `tests/test_analysis.py` verifying end-to-end offline analysis, 6-hour reuse caching, `filing_cache` reuse on forced refresh, zero-network `recalculate_valuation` flipping `WATCH_LIST -> CANDIDATE` and logging transitions to `analysis_log`, and `AnalysisError` input guards.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.analysis`: `EXTRACT_VERSION`, `ENGINE_VERSION`, `PROXY_MAX_AGE_DAYS`, `AnalyzeContext`, `analyze_company`, `recalculate_valuation`, `is_analysis_fresh`, `summarize_analysis`.
+  * Milestone 3 (`epic:valuation-and-judgment`) complete across DCF/DDM/Town/MOS valuation, Big Five/ROIC/Section 14 prompts, decision explanation, qualitative judgment & review-due, on-demand SEC management evidence (8-K/Form 4/PvP), optional `yfinance` market provider, 0–100 investability ranking, Section 15 Markdown worksheet export, no-debt/share reconciliation, and end-to-end single-company analysis + live recalculation.
