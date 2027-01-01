@@ -340,3 +340,11 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.analysis`: `EXTRACT_VERSION`, `ENGINE_VERSION`, `PROXY_MAX_AGE_DAYS`, `AnalyzeContext`, `analyze_company`, `recalculate_valuation`, `is_analysis_fresh`, `summarize_analysis`.
   * Milestone 3 (`epic:valuation-and-judgment`) complete across DCF/DDM/Town/MOS valuation, Big Five/ROIC/Section 14 prompts, decision explanation, qualitative judgment & review-due, on-demand SEC management evidence (8-K/Form 4/PvP), optional `yfinance` market provider, 0–100 investability ranking, Section 15 Markdown worksheet export, no-debt/share reconciliation, and end-to-end single-company analysis + live recalculation.
+
+### Issue #66 — Add bulk monthly beta, daily dividend history, and market prefetch helpers (`engine/market_bulk.py`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added `src/focused_financial/engine/market_bulk.py` implementing 60-month CAPM `beta_from_monthly` (requiring `>= 24` common months and non-zero benchmark variance), frozen `DailyHistory` and chunked `daily_history` (unadjusted closes, split-adjusted dividends & splits, and on-or-before `closes_at` report-date lookup), and thread-safe instance-scoped `CachedMarketFetcher` (wrapping `MarketFetcher` with configurable `CacheTtl` normal/error/prefetch TTLs and 10-year monthly + SPY beta `prefetch`, with zero module-level mutable globals).
+  * Added `tests/test_market_bulk.py` verifying exact beta math and guards, `daily_history` dividend/split/`closes_at` extraction, and `CachedMarketFetcher` TTL expiry and bulk `prefetch` offline.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.market_bulk`: `BENCHMARK_TICKER`, `BETA_MONTHS`, `MIN_BETA_MONTHS`, `DEFAULT_BULK_CHUNK`, `CACHE_TTL_SECONDS`, `ERROR_TTL_SECONDS`, `PREFETCH_TTL_SECONDS`, `CacheTtl`, `DailyHistory`, `CachedMarketFetcher`, `beta_from_monthly`, `daily_history`.
