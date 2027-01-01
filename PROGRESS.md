@@ -258,3 +258,11 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.metrics`: `GROWTH_METRICS`, `SPANS`, `growth_table`, `roic_series`, `research_prompts`.
   * `focused_financial.engine.metrics_prompts`: `research_prompts`.
+
+### Issue #48 — Implement plain-English decision explainer (`engine/explain.py`)
+* **Date:** 2026-12-31
+* **Changes:**
+  * Added `src/focused_financial/engine/explain.py` implementing offline `explain_decision(result, *, judgment=None)` ordering gates `FAIL -> UNVERIFIED -> PASS`, surfacing arithmetic pass thresholds on financial `FAIL`, blockers on `UNVERIFIED`, concise counted governance evidence quotes, Watch-List price-drop percentage (`1 - mos / price`), cyclicality/uncertain-share/commodity/B1–B12 cautions, and qualitative-review failure overrides.
+  * Added `tests/test_explain.py` verifying `CANDIDATE`, `WATCH_LIST` drop math, `DO_NOT_INVEST_YET` blockers, `DO_NOT_INVEST` debt thresholds & governance quotations, and failing-judgment overrides.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.explain`: `explain_decision`, `EVIDENCE_KINDS`, `STATUS_ORDER`, `DEBT_GATE_NAME`, `GATE_NAMES`, `GOV_GATE_NAME`.
