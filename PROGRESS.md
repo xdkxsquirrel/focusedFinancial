@@ -417,3 +417,13 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * `focused_financial.ui.theme`: `DARK_PALETTE`, `Palette`, `FONT_FAMILY`, `MONO_FONT_FAMILY`, `FONT_BODY`, `FONT_SMALL`, `FONT_HEADING`, `FONT_TITLE`, `FONT_KPI`, `FONT_BADGE`, `TREE_ROW_HEIGHT`, `tone_colors`, `apply_dark_theme`.
   * `focused_financial.ui.widgets`: `Anchor`, `ColumnSpec`, `TreeRow`, `SortableTreeview`, `ScrollableFrame`, `StatCard`, `StatusBadge`.
   * `focused_financial.ui.table_widget`: `Anchor`, `ColumnSpec`, `TreeRow`, `SortableTreeview`.
+
+### Issue #81 — Implement thread-safe `WorkerController` and `DesktopServices` facade (`ui/worker.py`, `ui/services.py`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added `src/focused_financial/ui/worker.py` (217 lines) defining `POLL_INTERVAL_MS = 50`, frozen event models (`ProgressEvent`, `CompletedEvent`, `ErrorEvent`, `CancelledEvent`), `WorkerCallbacks`, `TaskContext`, and `WorkerController` running single daemon worker jobs with `queue.Queue` + `root.after(...)` main-thread dispatch, cooperative `threading.Event` cancellation, busy guard, follow-up chaining safety, and clean `shutdown()`.
+  * Added `src/focused_financial/ui/services.py` (256 lines) defining frozen `ServiceDeps` and `DesktopServices` delegating single-company analysis, offline recalculation, manual overrides, qualitative judgments, cached on-demand SEC management loading (`MGMT:<ticker>`), S&P 500 & SCHD/VIG/VYM dividend refreshes, chunked batch screening, ranked listing/rescoring, Markdown worksheet export, live settings reload, and SEC cache statistics/pruning strictly to `engine/`.
+  * Added `tests/test_ui_worker_services.py` verifying main-thread event dispatch, busy guard, error isolation, cooperative cancel, clean shutdown, and full offline `DesktopServices` delegation headlessly via withdrawn `tk.Tk()`.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.ui.worker`: `POLL_INTERVAL_MS`, `ProgressEvent`, `CompletedEvent`, `ErrorEvent`, `CancelledEvent`, `WorkerEvent`, `WorkerCallbacks`, `TaskContext`, `WorkerController`.
+  * `focused_financial.ui.services`: `PriceLookupFn`, `ServiceDeps`, `DesktopServices`.
