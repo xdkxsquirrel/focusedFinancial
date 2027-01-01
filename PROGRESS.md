@@ -348,3 +348,11 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * Added `tests/test_market_bulk.py` verifying exact beta math and guards, `daily_history` dividend/split/`closes_at` extraction, and `CachedMarketFetcher` TTL expiry and bulk `prefetch` offline.
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.market_bulk`: `BENCHMARK_TICKER`, `BETA_MONTHS`, `MIN_BETA_MONTHS`, `DEFAULT_BULK_CHUNK`, `CACHE_TTL_SECONDS`, `ERROR_TTL_SECONDS`, `PREFETCH_TTL_SECONDS`, `CacheTtl`, `DailyHistory`, `CachedMarketFetcher`, `beta_from_monthly`, `daily_history`.
+
+### Issue #67 — Implement S&P 500 constituent loader with Wikipedia and SPY XLSX fallbacks (`engine/index_members.py`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added `src/focused_financial/engine/index_members.py` implementing `IndexFetchError`, frozen `Member`, `parse_wikipedia` (`id="constituents"` HTML parser stripping footnotes and normalizing tickers), `parse_spy_holdings` (stdlib `zipfile` + XXE-guarded OOXML parser requiring 9-char CUSIP equity rows), and `fetch_sp500` (trying Wikipedia then State Street SPY via injected `HttpTransport` with neutral non-SEC `INDEX_USER_AGENT` and enforcing `[480, 520]` count sanity bounds).
+  * Added `tests/test_index_members.py` verifying Wikipedia parsing, synthetic in-memory `.xlsx` parsing and XXE blocking, Wikipedia -> SPY fallback, neutral User-Agent headers, and sanity-count rejection offline.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.index_members`: `INDEX_NAME`, `WIKIPEDIA_URL`, `SPY_HOLDINGS_URL`, `INDEX_USER_AGENT`, `MIN_MEMBERS`, `MAX_MEMBERS`, `CUSIP_LENGTH`, `IndexFetchError`, `Member`, `parse_wikipedia`, `parse_spy_holdings`, `fetch_sp500`.
