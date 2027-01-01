@@ -188,3 +188,15 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * `focused_financial.engine.debt`: `DebtLine`, `DebtResult`, `debt_from_balance_sheet`, `finance_lease_presentation`, `xbrl_debt_at`, `xbrl_overlap`.
   * `focused_financial.engine.debt_models`: `DebtLine`, `DebtResult`, `DEBT_CURRENT_CONCEPTS`, `DEBT_NONCURRENT_CONCEPTS`, `FINANCE_LEASE_CONCEPTS`, `DEBT_FACE_CONCEPTS`, `HOST_CURRENT_MAP`, `classify_debt_row`, `is_long_term_line`, `latest_instant_on_or_before`, `collect_finance_leases`.
   * `focused_financial.engine.debt_xbrl`: `xbrl_debt_at`, `xbrl_overlap`.
+
+### Issue #29 — Implement TTM free cash flow extraction from statements and XBRL (`engine/cashflow.py`)
+* **Date:** 2026-12-31
+* **Changes:**
+  * Added `src/focused_financial/engine/cashflow_models.py` defining frozen `FlowLine`, `AnnualCashFlow`, and `CashFlowResult`, US-GAAP CFO/SBC/capex concept taxonomies (including capitalized software, intangibles, and aggregate productive assets), investing/operating section parsing (`cashflow_sections`, `entity_capex_rows`), cash-outflow non-netting (`cash_outflow`), TTM roll-forward (`roll_ttm`), and FCF calculation (`compute_fcf`).
+  * Added `src/focused_financial/engine/cashflow_xbrl.py` implementing `cash_flow_from_facts` (window-aligned XBRL TTM extraction for CFO, capex with aggregate productive-asset deduplication, SBC, and missing prior-YTD blockers).
+  * Added `src/focused_financial/engine/cashflow.py` implementing `cash_flow_from_statements` (10-K-only and 10-K + newer 10-Q `FY + YTD - prior YTD` roll-forward, conservative `FY + YTD` mixed-capex reserve with warnings, entity-level capex fallback, and multi-year 10-K annual history) and re-exporting the public cash-flow API.
+  * Added `tests/test_cashflow.py` with offline R-page and XBRL fixtures verifying 10-K-only FCF, software capex inclusion, asset-sale non-netting, 10-K + 10-Q TTM math, conservative mixed-capex reserve, missing newer 10-Q fallback trigger, SBC extraction, and XBRL aggregate deduplication & missing-prior blockers.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.cashflow`: `FlowLine`, `AnnualCashFlow`, `CashFlowResult`, `CFO_CONCEPTS`, `CAPEX_CONCEPTS`, `CAPEX_AGGREGATE`, `SBC_CONCEPTS`, `cash_flow_from_statements`, `cash_flow_from_facts`.
+  * `focused_financial.engine.cashflow_models`: row classifiers (`is_capex_row`, `is_mixed_capex_row`, `is_sbc_row`), `cash_outflow`, `roll_ttm`, `compute_fcf`, `cashflow_sections`, `entity_capex_rows`, `keyed_rows`.
+  * `focused_financial.engine.cashflow_xbrl`: `cash_flow_from_facts`.
