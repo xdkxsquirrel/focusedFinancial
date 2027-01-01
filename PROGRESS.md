@@ -168,3 +168,11 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * Added `tests/test_statements.py` with offline `FilingSummary.xml` and `R*.htm` fixtures verifying unit scaling, negative parentheses, extension concepts, segment headers, parenthetical filtering, and multi-row headers.
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.statements`: `Column`, `Segment`, `Row`, `Statement`, `parse_header_date`, `parse_number`, `parse_r_file`, `find_statement`, `statement_period`.
+
+### Issue #27 — Implement company scope classifier, sector map, and commodity detector (`engine/classification.py`)
+* **Date:** 2026-12-31
+* **Changes:**
+  * Added `src/focused_financial/engine/classification.py` implementing frozen `Classification` (`kind`, `label`, `sector`, `commodity`, `notes`), GICS-style `sector_from_sic`, SIC-based `commodity_exposure` (oil/gas, refining, mining, fertilizers, steel, aluminum, resins, pulp/paper), 10-K `text_flags` (equity vs. mortgage REIT, bank holding company, insurer), and `classify` routing all 6 `CompanyKind` scopes.
+  * Added `tests/test_classification.py` covering ordinary companies, missing/malformed SICs, equity vs. mortgage REIT disambiguation, banks/bank holding companies, insurers, other financials, and commodity producer detection.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.classification`: `Classification`, `COMMODITY_SIC`, `sector_from_sic`, `commodity_exposure`, `text_flags`, `classify`.
