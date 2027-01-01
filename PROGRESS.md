@@ -480,3 +480,15 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.ui.rules_settings_view`: `RULEBOOK_COLS`, `RulesSettingsView`, `build_rulebook_rows`.
   * `focused_financial.ui.rulebook_rows`: `RULEBOOK_COLS`, `RuleSpec`, `build_rulebook_rows`.
+
+### Issue #87 — Implement Financial/Governance gate audit panels and interactive Valuation workbench (`ui/gate_panels.py`, `ui/valuation_panel.py`, `ui/gate_valuation_rows.py`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added `src/focused_financial/ui/gate_valuation_rows.py` (277 lines) implementing pure view-model builders and override parsers (`financial_section_for_kind`, `gate_manual_tag`, `format_financial_gate_lines`, `format_governance_gate_lines`, `SCENARIO_COLS`, `scenario_rows`, `valuation_summary_texts`, `ValuationFormRaw`, `build_valuation_overrides`, `POLICY_OPTIONS`) with zero valuation math or SQLite imports.
+  * Added `src/focused_financial/ui/gate_panels.py` (177 lines) implementing `GateAuditPanels(ttk.Frame)` rendering side-by-side Financial-Strength and Governance gate cards with semantic `StatusBadge`, headline, manual-applied/stale status, debt/FCF & share-class/quote audit breakdown, blockers/warnings/not-automated checklist, and inline `Manual Override...` buttons launching `ManualOverrideDialog` scoped dynamically (`FINANCIAL`/`REIT`/`BANK` vs. `GOVERNANCE`) via injectable `ManualDialogLauncher`.
+  * Added `src/focused_financial/ui/valuation_panel.py` (270 lines) implementing `ValuationPanel(ttk.Frame)` rendering active model (`FCFE DCF` vs. `DDM`), Price / Base Intrinsic Value / MoS Buy Limit / Reverse DCF Growth KPIs, Phil Town Sticker Price & Payback Time cross-checks, cyclicality & uncertain-share warnings, Bear/Base/Bull `SortableTreeview`, editable offline override inputs (`MOS_POLICIES`, price, shares, `CF0`/`DPS`, `g1`, `g2`, `tg`, `rate`), `Recalculate (Offline)` via `DesktopServices.recalculate`, and `Reset Overrides` via `clear_manual` + recalculate.
+  * Added `tests/test_ui_gate_valuation.py` verifying Ordinary/REIT/Bank gate rendering, manual override persistence/clearing & callback routing, DCF/DDM display, inline validation, offline recalculation (`WATCH_LIST -> CANDIDATE`), and override reset headlessly via withdrawn `tk.Tk()`.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.ui.gate_panels`: `GateAuditPanels`, `ManualDialogLauncher`, `financial_section_for_kind`.
+  * `focused_financial.ui.valuation_panel`: `ValuationPanel`.
+  * `focused_financial.ui.gate_valuation_rows`: `POLICY_OPTIONS`, `SCENARIO_COLS`, `ValuationFormRaw`, `financial_section_for_kind`, `gate_manual_tag`, `format_financial_gate_lines`, `format_governance_gate_lines`, `scenario_rows`, `valuation_summary_texts`, `build_valuation_overrides`.
