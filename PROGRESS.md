@@ -248,3 +248,13 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * Added `tests/test_dcf.py` verifying worked FCFE PV math, invalid rate `ValuationError`, reverse-DCF round-trip accuracy, Town Sticker Price & Payback Time, 80th-percentile P/E filtering, CAPM/DDM floors and caps, Bear/Base/Bull scenario evaluation, and `floor_cents` MOS policy pricing.
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.dcf`: `fcfe_value`, `reverse_dcf_growth`, `town_sticker`, `payback_years`, `representative_high_pe`, `cost_of_equity`, `default_scenarios`, `evaluate_scenarios`, `policy_price`, `fy_end_pes`, `median_or_none`.
+
+### Issue #47 — Implement Big Five growth table, ROIC series, and Section 14 research prompts (`engine/metrics.py`)
+* **Date:** 2026-12-31
+* **Changes:**
+  * Added `src/focused_financial/engine/metrics_prompts.py` implementing non-binding Section 7.1, 7.2, and 14 screening prompts and accounting red flags (`town_debt`, `interest_coverage`, `roe`, `share_count`, `sbc`, `goodwill`, `capex_intensity`, `accruals`, `receivables`, `inventory`, `debt_funded_distributions`, `profit_streak`, `margins`).
+  * Added `src/focused_financial/engine/metrics.py` implementing `GROWTH_METRICS`, `SPANS`, Big Five `growth_table` (10/5/3/1-yr CAGR with `n/m: start -> end` non-positive notes and missing-history handling), `roic_series` (NOPAT / average invested capital with bounded `[0, 50%]` effective tax rate and 25% fallback), and re-exporting `research_prompts`.
+  * Added `tests/test_metrics.py` verifying Big Five CAGRs, non-positive `n/m` notes, ROIC average invested capital & tax-rate clamping, and every Section 14 red-flag trigger.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.metrics`: `GROWTH_METRICS`, `SPANS`, `growth_table`, `roic_series`, `research_prompts`.
+  * `focused_financial.engine.metrics_prompts`: `research_prompts`.
