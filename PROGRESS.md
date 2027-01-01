@@ -308,3 +308,13 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.ranking`: `SCORE_VERSION`, `MISSING_SCORE`, `FLAG_PENALTY`, `MAX_PENALTY`, `COMMODITY_PENALTY`, `PENALTY_FLAGS`, `TIERS`, `TIER_LABELS`, `PILLARS`, `interp`, `tier_of`, `score_analysis`, `ranking_sort_key`, `assign_ranks`.
   * `focused_financial.engine.ranking_pillars`: `MISSING_SCORE`, `ComponentSpec`, `interp`, `build_component`, `quality_pillar`, `strength_pillar`, `owner_pillar`.
+
+### Issue #53 — Implement one-page Markdown screening worksheet exporter (`engine/worksheet_sections.py`, `engine/worksheet.py`)
+* **Date:** 2026-12-31
+* **Changes:**
+  * Added `src/focused_financial/engine/worksheet_sections.py` implementing review formatting helpers (`ARROWS`, `review_payload`, `fmt_price`, `fmt_rating`, `fmt_note`, `check_box`) and modular Section 15 header, quality/Big Five (`*` below 10%) + 5-year ROIC, ordinary/REIT/Bank financial-strength gate, governance gate, and Section 14 research prompt builders.
+  * Added `src/focused_financial/engine/worksheet.py` implementing `render_worksheet(result, reviews=None)` combining valuation Bear/Base/Bull scenarios, Town Sticker Price & Payback Time cross-checks, Reverse DCF, conditional MOS buy limit, qualitative judgment summary (`↑/→/↓` arrows, `[x]` checkboxes for scores `>= 3`, `[HIT]` triggers, thesis, next review date), decision reasons, and SEC source URLs.
+  * Added `tests/test_worksheet.py` verifying ordinary unreviewed, ordinary reviewed (with scores, arrows, checkboxes, triggers, and thesis), and REIT/Bank adapted-model worksheet rendering.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.worksheet`: `ARROWS`, `render_worksheet`.
+  * `focused_financial.engine.worksheet_sections`: `ARROWS`, `header_lines`, `quality_lines`, `financial_gate_lines`, `governance_lines`, `research_lines`.
