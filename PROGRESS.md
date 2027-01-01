@@ -276,3 +276,17 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.judgment`: `DIMENSIONS`, `DIMENSION_KEYS`, `SCORES`, `TRENDS`, `CONVICTION`, `MANAGEMENT_KEYS`, `REVIEW_EVENT_TAGS`, `clean_review`, `has_failing_rating`, `effective_decision`, `review_due`, `summarize_reviews`, `direction_indicators`, `one_dollar_test`.
   * `focused_financial.engine.judgment_indicators`: `direction_indicators`, `one_dollar_test`.
+
+### Issue #50 — Implement SEC 8-K events, Form 4 insider trades, and proxy Pay-vs-Performance loader (`engine/management*.py`)
+* **Date:** 2026-12-31
+* **Changes:**
+  * Added `src/focused_financial/engine/management_form4.py` implementing submissions recent + overflow pagination (`filing_rows`, `archive_url`), XXE/DOCTYPE-safe Form 4 XML parsing (`parse_form4_xml` filtering open-market `P`/`S` trades and detecting Rule `10b5-1` plans via `aff10b5One` or footnotes), and 12-month insider trade aggregation (`extract_form4_trades` separating `buy_value`, `planned_sell_value`, `discretionary_sell_value`, and CEO totals while stripping SEC XSLT document prefixes).
+  * Added `src/focused_financial/engine/management_8k.py` implementing 5-year SEC Form 8-K/8-K/A event extraction (`classify_8k_event`, `extract_8k_events`) covering items `5.02` (CEO/CFO/COO/Chair/Director leave/join detection with external-company and reporting-to false-positive guards, plus `Compensation` fallback), `4.01` (`Auditor change`), `4.02` (`Restatement`), and `2.01` (`Acquisition or disposal`).
+  * Added `src/focused_financial/engine/management_pvp.py` implementing `extract_proxy_pvp` to parse DEF 14A iXBRL `ecd:` Pay-versus-Performance facts (PEO total & actually-paid compensation with `IndividualAxis` attribution, `scale`/`sign`, zeroed non-serving CEO filtering, NEO averages, Company & Peer TSR, company-selected measure, and PvP-scoped `NetIncomeLoss`) ordered newest-first.
+  * Added `src/focused_financial/engine/management.py` facade assembling versioned JSON-safe management records via `load_management_record` (`version`, `fetched_at`, `events`, `insiders`, `pvp`, `errors`) and re-exporting all public management helpers.
+  * Added `tests/test_management.py` with offline routed `SecClient` fixtures covering 8-K items & false-positive filters, Form 4 open-market/10b5-1/XXE handling, iXBRL PvP parsing, `review_due` integration, and graceful partial SEC error capture.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.management`: `MANAGEMENT_VERSION`, `EVENT_ITEMS`, `EVENT_YEARS`, `MAX_EVENTS`, `INSIDER_DAYS`, `MAX_FORM4`, `filing_rows`, `archive_url`, `classify_8k_event`, `extract_8k_events`, `parse_form4_xml`, `extract_form4_trades`, `extract_proxy_pvp`, `load_management_record`.
+  * `focused_financial.engine.management_8k`: `EVENT_ITEMS`, `EVENT_YEARS`, `MAX_EVENTS`, `classify_8k_event`, `extract_8k_events`.
+  * `focused_financial.engine.management_form4`: `INSIDER_DAYS`, `MAX_FORM4`, `filing_rows`, `archive_url`, `parse_form4_xml`, `extract_form4_trades`.
+  * `focused_financial.engine.management_pvp`: `PVP_FIELDS`, `extract_proxy_pvp`.
