@@ -176,3 +176,15 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * Added `tests/test_classification.py` covering ordinary companies, missing/malformed SICs, equity vs. mortgage REIT disambiguation, banks/bank holding companies, insurers, other financials, and commodity producer detection.
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.classification`: `Classification`, `COMMODITY_SIC`, `sector_from_sic`, `commodity_exposure`, `text_flags`, `classify`.
+
+### Issue #28 — Implement balance-sheet debt extraction and XBRL debt fallback (`engine/debt.py`)
+* **Date:** 2026-12-31
+* **Changes:**
+  * Added `src/focused_financial/engine/debt_models.py` defining frozen `DebtLine` and `DebtResult` dataclasses, US-GAAP borrowing/finance-lease concept taxonomies, `HOST_CURRENT_MAP`, row/long-term classifiers (`classify_debt_row`, `is_long_term_line`), and XBRL finance-lease presentation reconciliation (`latest_instant_on_or_before`, `collect_finance_leases`).
+  * Added `src/focused_financial/engine/debt_xbrl.py` implementing non-overlapping XBRL total-debt extraction (`xbrl_debt_at`) and statement-vs-XBRL overlap/divergence cross-checks (`xbrl_overlap`).
+  * Added `src/focused_financial/engine/debt.py` implementing 10-K iXBRL lease-presentation scanning (`finance_lease_presentation`), Section 7.7 face balance-sheet debt extraction with subtotal deduplication and segmented balance-sheet handling (`debt_from_balance_sheet`), and re-exporting the public debt API (`DebtLine`, `DebtResult`, `debt_from_balance_sheet`, `finance_lease_presentation`, `xbrl_debt_at`, `xbrl_overlap`).
+  * Added `tests/test_debt.py` with offline unit tests covering face balance-sheet borrowing/lease summation, cash/operating-lease exclusion, subtotal deduplication, embedded vs. debt-included finance-lease reconciliation, zero-debt and segmented balance sheets, XBRL fallback (including carry-forward leases), and overlap/divergence warnings.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.debt`: `DebtLine`, `DebtResult`, `debt_from_balance_sheet`, `finance_lease_presentation`, `xbrl_debt_at`, `xbrl_overlap`.
+  * `focused_financial.engine.debt_models`: `DebtLine`, `DebtResult`, `DEBT_CURRENT_CONCEPTS`, `DEBT_NONCURRENT_CONCEPTS`, `FINANCE_LEASE_CONCEPTS`, `DEBT_FACE_CONCEPTS`, `HOST_CURRENT_MAP`, `classify_debt_row`, `is_long_term_line`, `latest_instant_on_or_before`, `collect_finance_leases`.
+  * `focused_financial.engine.debt_xbrl`: `xbrl_debt_at`, `xbrl_overlap`.
