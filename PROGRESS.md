@@ -231,3 +231,12 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.sector_gates`: `manual_state`, `parse_manual_float`, `reit_gate`, `bank_gate`.
   * `focused_financial.engine.gates`: `OrdinaryGateInput`, `ordinary_gate`, `governance_gate`, `manual_basis_for_financial`, `manual_basis_for_governance`, plus `manual_state`, `reit_gate`, `bank_gate` re-exports.
+
+### Issue #33 — Implement strict gate-first decision precedence engine (`engine/decision.py`)
+* **Date:** 2026-12-31
+* **Changes:**
+  * Added `src/focused_financial/engine/decision.py` defining immutable `DECISION_LABELS`, arithmetic pass-threshold helper `what_would_change` (explicitly stating arithmetic thresholds, not forecasts, for both excess-debt and non-positive FCF failures), and `decide` returning frozen `DecisionOutcome` instances enforcing strict Section 7.7 precedence (`FAIL -> DO_NOT_INVEST`, `UNVERIFIED -> DO_NOT_INVEST_YET`, both `PASS` + missing valuation/uncertain shares/missing price -> `WATCH_LIST`, `price <= mos_price -> CANDIDATE`, `price > mos_price -> WATCH_LIST`).
+  * Added `tests/test_decision.py` verifying `FAIL` dominance over `UNVERIFIED` and cheap prices, `UNVERIFIED` blocking `CANDIDATE` and clearing `buy_limit`, `shares_uncertain=True` and missing valuation handling, exact `price == mos_price` vs `price > mos_price` boundaries, and `what_would_change` arithmetic formatting.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.decision`: `DECISION_LABELS`, `MAX_BLOCKERS_PER_GATE`, `what_would_change`, `decide`.
+  * Milestone 2 (`epic:sec-gates`) complete across SEC EDGAR client, HTML text extraction, filings discovery, XBRL `CompanyFacts`, R-page parser, classification, debt extraction, TTM cash flow, split-adjusted annual history, governance cover & scanner, mandatory eligibility gates, and strict gate-first decision precedence.
