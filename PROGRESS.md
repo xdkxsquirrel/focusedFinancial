@@ -318,3 +318,14 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.worksheet`: `ARROWS`, `render_worksheet`.
   * `focused_financial.engine.worksheet_sections`: `ARROWS`, `header_lines`, `quality_lines`, `financial_gate_lines`, `governance_lines`, `research_lines`.
+
+### Issue #54 — Implement no-debt corroboration, share-count reconciliation, and valuation builder (`engine/share_reconcile.py`, `engine/valuation_builder.py`, `engine/valuation_town.py`)
+* **Date:** 2026-12-31
+* **Changes:**
+  * Added `src/focused_financial/engine/share_reconcile.py` implementing `corroborate_no_debt` (blocking zero-debt balance sheets when reported interest exceeds `max($5M, 1% * |CFO|)` and confirming truly debt-free firms via warning), `price_below_per_share`, frozen `ShareBasis` & `ShareReconcileInput`, and `reconcile_share_count` (reconciling cover-page all-class shares, diluted shares, stock splits, `1,000x`/`1,000,000x` XBRL tagging errors via `NI / EPS`, market-implied shares, manual overrides, and `uncertain=True` conflict flags).
+  * Added `src/focused_financial/engine/valuation_builder.py` and `src/focused_financial/engine/valuation_town.py` implementing `ValuationInput` and `build_valuation_bundle` (FCFE `(TTM FCF - SBC) / shares` vs DDM for `DDM_KINDS`, 3-year cyclicality check against `NORMALIZATION_GAP = 25%`, Bear/Base/Bull scenarios with manual overrides, Phil Town Sticker Price & Payback Time cross-checks, Reverse DCF, and cent-floored MOS `policy_price`).
+  * Added `tests/test_share_reconcile.py` verifying hidden-debt corroboration, 1,000x XBRL tagging repair, split restatement, irreconcilable share uncertainty, manual overrides, cyclicality warnings, FCFE, and REIT DDM assembly.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.share_reconcile`: `NO_DEBT_MIN_INTEREST_USD`, `NO_DEBT_CFO_INTEREST_RATIO`, `ShareBasis`, `ShareReconcileInput`, `ValuationInput`, `corroborate_no_debt`, `price_below_per_share`, `reconcile_share_count`, `build_valuation_bundle`.
+  * `focused_financial.engine.valuation_builder`: `ValuationInput`, `build_valuation_bundle`.
+  * `focused_financial.engine.valuation_town`: `build_town_check`, `finalize_valuation`, `pct_input`, `market_field`, `big5_cagr`.
