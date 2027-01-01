@@ -470,3 +470,13 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * `focused_financial.ui.judgment_panel`: `JudgmentPanel`, `parse_triggers_text`.
   * `focused_financial.ui.management_panel`: `ManagementPanel`.
   * `focused_financial.ui.judgment_management_rows`: `INDICATOR_COLS`, `HISTORY_COLS`, `EVENT_COLS`, `TRADE_COLS`, `PVP_COLS`, `banner_state`, `analysis_basis`, `compute_one_dollar`, `parse_triggers_text`, `score_token`, `indicator_rows`, `history_row`, `event_rows`, `trade_rows`, `pvp_rows`.
+
+### Issue #86 — Implement Rules & Settings view with SEC identity, cache tools, and live rulebook (`ui/rules_settings_view.py`, `ui/rulebook_rows.py`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added `src/focused_financial/ui/rulebook_rows.py` (111 lines) dynamically building live investing rulebook `TreeRow` specifications directly from `focused_financial.engine.config` (Ordinary `4.0x` Debt/FCF, Equity REIT R1–R4, Bank K1–K4, Governance bounds & filing freshness, Big Five 10% & Phil Town prompts, Section 14 red-flag thresholds, DCF/DDM/cyclicality bounds, and every entry in `MOS_POLICIES`).
+  * Added `src/focused_financial/ui/rules_settings_view.py` (182 lines) implementing `RulesSettingsView(ttk.Frame)` with SEC EDGAR identity editor (`EDGAR_IDENTITY` env override vs. `settings.json` active source indicator & `StatusBadge`), persistent `Save Settings` reloading live `AppConfig`/`SecClient` via `DesktopServices.update_settings`, read-only runtime paths/mode and CAPM/MoS defaults readout, SEC cache file/size KPIs with `Refresh Stats` / `Prune SEC Cache` / `Rescore All Stored Analyses Offline` actions, and the live investing rulebook `SortableTreeview`.
+  * Added `tests/test_ui_rules_settings.py` verifying live rulebook reflection, `edgar_identity` persistence, `EDGAR_IDENTITY` env override badge, cache stats & oldest-first pruning, and offline rescoring headlessly via withdrawn `tk.Tk()`.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.ui.rules_settings_view`: `RULEBOOK_COLS`, `RulesSettingsView`, `build_rulebook_rows`.
+  * `focused_financial.ui.rulebook_rows`: `RULEBOOK_COLS`, `RuleSpec`, `build_rulebook_rows`.
