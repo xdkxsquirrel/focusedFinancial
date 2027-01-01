@@ -240,3 +240,11 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.decision`: `DECISION_LABELS`, `MAX_BLOCKERS_PER_GATE`, `what_would_change`, `decide`.
   * Milestone 2 (`epic:sec-gates`) complete across SEC EDGAR client, HTML text extraction, filings discovery, XBRL `CompanyFacts`, R-page parser, classification, debt extraction, TTM cash flow, split-adjusted annual history, governance cover & scanner, mandatory eligibility gates, and strict gate-first decision precedence.
+
+### Issue #46 — Implement 10-year FCFE DCF, DDM, Town cross-checks, and MOS policy pricing (`engine/dcf.py`)
+* **Date:** 2026-12-31
+* **Changes:**
+  * Added `src/focused_financial/engine/dcf.py` implementing 10-year FCFE/DDM valuation (`fcfe_value`), bisection Reverse DCF (`reverse_dcf_growth`), Phil Town Sticker Price (`town_sticker`) & Payback Time (`payback_years`), 80th-percentile historical P/E (`representative_high_pe`, `fy_end_pes`), clamped CAPM `cost_of_equity`, mechanical Bear/Base/Bull `default_scenarios` (enforcing DDM `5%` growth cap and `9%` hurdle floor), `evaluate_scenarios`, cent-floored `policy_price`, and `median_or_none`.
+  * Added `tests/test_dcf.py` verifying worked FCFE PV math, invalid rate `ValuationError`, reverse-DCF round-trip accuracy, Town Sticker Price & Payback Time, 80th-percentile P/E filtering, CAPM/DDM floors and caps, Bear/Base/Bull scenario evaluation, and `floor_cents` MOS policy pricing.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.dcf`: `fcfe_value`, `reverse_dcf_growth`, `town_sticker`, `payback_years`, `representative_high_pe`, `cost_of_equity`, `default_scenarios`, `evaluate_scenarios`, `policy_price`, `fy_end_pes`, `median_or_none`.
