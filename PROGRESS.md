@@ -160,3 +160,11 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * Added `tests/test_xbrl.py` testing restatement precedence, non-periodic form filtering, 10-K vs. `FY + YTD - prior YTD` TTM math, conservative vs. incomplete missing-prior-YTD behavior, multi-concept priority fallback, instant tolerance matching, and DEI share lookup.
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.xbrl`: `COMPANY_FACTS_URL`, `Fact`, `TTMWindow`, `TTMValue`, `CompanyFacts`.
+
+### Issue #26 — Implement SEC `FilingSummary.xml` and R-page statement parser (`engine/statements.py`)
+* **Date:** 2026-12-31
+* **Changes:**
+  * Added `src/focused_financial/engine/statements.py` defining frozen `Column`, `Segment`, `Row` (`qname`, `is_standard`, `is_abstract`, `is_total`, `segments`), and `Statement` (`column_index`), plus `parse_header_date`, `parse_number`, `parse_r_file` (handling unit scales, footnote colspans, multi-row month-span headers, `defref_` standard/extension concepts, and dimensional segment headers), `find_statement` (ranking `FilingSummary.xml` face reports while excluding parenthetical/supplemental tables), and `statement_period`.
+  * Added `tests/test_statements.py` with offline `FilingSummary.xml` and `R*.htm` fixtures verifying unit scaling, negative parentheses, extension concepts, segment headers, parenthetical filtering, and multi-row headers.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.statements`: `Column`, `Segment`, `Row`, `Statement`, `parse_header_date`, `parse_number`, `parse_r_file`, `find_statement`, `statement_period`.
