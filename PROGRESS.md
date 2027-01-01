@@ -221,3 +221,13 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.governance_cover`: `ShareClass`, `cover_share_classes`, `listed_class_tickers`, `humanize_member`, `class_letter`.
   * `focused_financial.engine.governance`: `DETECTOR_VERSION`, `Signal`, `GovernanceResult`, `scan_text`, `decide_governance`, plus `ShareClass`, `cover_share_classes`, `listed_class_tickers` re-exports.
+
+### Issue #32 — Implement mandatory eligibility gates for Ordinary, REIT, Bank, and Governance (`engine/sector_gates.py`, `engine/gates.py`)
+* **Date:** 2026-12-31
+* **Changes:**
+  * Added `src/focused_financial/engine/sector_gates.py` implementing filing-pinned staleness detection (`manual_state`, `parse_manual_float`), `reit_gate` (automatic `FAIL` for `CompanyKind.REIT_MORTGAGE`; R1–R4 threshold evaluation with staleness expiry for `CompanyKind.REIT`), and `bank_gate` (K1–K4 capital, liquidity, asset-quality, and downside scenario evaluation with staleness expiry).
+  * Added `src/focused_financial/engine/gates.py` implementing frozen `OrdinaryGateInput`, `ordinary_gate` (unrounded `total_debt / positive TTM FCF <= 4.0x`, >200-day filing staleness, manual override & staleness handling, insurer/financial meaningfulness confirmation), `governance_gate` (requiring non-empty notes on fresh determinations and expiring on newer 10-K/proxy), `manual_basis_for_financial`, `manual_basis_for_governance`, and sector-gate re-exports.
+  * Added `tests/test_gates.py` pinning the exact `4.0x` boundary (`4.0` passes, `4.004` fails), zero-debt non-positive FCF failure, filing & manual staleness expiry, insurer confirmation, Equity REIT R1–R4 & Mortgage REIT automatic `FAIL`, Bank K1–K4, and governance override note/staleness rules.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.sector_gates`: `manual_state`, `parse_manual_float`, `reit_gate`, `bank_gate`.
+  * `focused_financial.engine.gates`: `OrdinaryGateInput`, `ordinary_gate`, `governance_gate`, `manual_basis_for_financial`, `manual_basis_for_governance`, plus `manual_state`, `reit_gate`, `bank_gate` re-exports.
