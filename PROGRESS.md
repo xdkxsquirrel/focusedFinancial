@@ -388,3 +388,11 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * Added `tests/test_batch.py` verifying ETA/serialization bounds, fresh-analysis reuse skipping vs. stale/old-version/reanalyze overrides, chunked prefetch calls, partial error isolation (`AnalysisError`, `SecClientError`, unexpected errors), safe callback exception handling, and mid-batch/pre-cancelled `threading.Event` stops offline.
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.batch`: `DEFAULT_WORKERS`, `CHUNK_SIZE`, `DEFAULT_MAX_AGE_HOURS`, `MAX_SURFACED_ERRORS`, `BatchOptions`, `BatchProgress`, `run_batch`.
+
+### Issue #71 — Implement SCHD/VIG/VYM dividend screener refresh, finish, and yield row builder (`engine/dividend_screen.py`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added `src/focused_financial/engine/dividend_screen.py` (237 lines) defining documented screening safeguards (`MIN_KEPT_SHARE = 0.80`, `STALE_ANALYSIS_DAYS = 3`, `SPLIT_SUSPECT_LO = 0.70`, `SPLIT_SUSPECT_HI = 1.43`), `refresh_dividend_universe` (running `build_dividend_universe`, enforcing the `>= 80%` shrinkage guard, assessing holdings via `assess_dividends`, pre-enriching from existing analyses, filtering above `DIVIDEND_ANALYSE_FLOOR`, and persisting atomically via `store.screening.save_dividend_list(DividendListWrite(...))`), `finish_dividend_screen` (post-analysis 10-K cross-check and `sector_from_sic` enrichment), `saved_dividend_tickers`, `yield_price` (guarding stale analysis prices and `> 30%` split-suspect gaps), and `dividend_row_fields`.
+  * Added `tests/test_dividend_screen.py` verifying atomic 3-table SQLite persistence, `< 80%` shrinkage protection preserving prior saved holdings, `saved_dividend_tickers`, `finish_dividend_screen` 10-K cross-check/sector enrichment, and `yield_price` / `dividend_row_fields` stale and split-suspect fallbacks offline.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.dividend_screen`: `MIN_KEPT_SHARE`, `STALE_ANALYSIS_DAYS`, `SPLIT_SUSPECT_LO`, `SPLIT_SUSPECT_HI`, `refresh_dividend_universe`, `finish_dividend_screen`, `saved_dividend_tickers`, `yield_price`, `dividend_row_fields`.
