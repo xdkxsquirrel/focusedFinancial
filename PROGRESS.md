@@ -447,3 +447,14 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.ui.score_history_tabs`: `ScoreBreakdownPanel`, `FinancialHistoryPanel`.
   * `focused_financial.ui.research_audit_tabs`: `BigFiveAndFlagsPanel`, `AuditLogAndExportPanel`, `SavePathFn`.
+
+
+### Issue #84 — Implement dark-themed 6-panel embedded Matplotlib dashboard (`ui/charts_plots.py`, `ui/charts_panel.py`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added `src/focused_financial/ui/charts_plots.py` (287 lines) implementing dark-themed OO Matplotlib subplot plotters (`plot_revenue_ebit`, `plot_cashflow`, `plot_debt_cash`, `plot_roic_roe` with Phil Town's 10% target reference line, `plot_per_share`, and `plot_price_bands` overlaying Base Intrinsic Value & MoS Buy Limit bands on monthly price history) plus USD auto-scaling (`$B`/`$M`/`$`) and graceful `draw_empty` placeholders for sparse/missing data.
+  * Added `src/focused_financial/ui/charts_panel.py` (120 lines) implementing `ChartsPanel(ttk.Frame)` embedding a 2×3 dark Matplotlib `Figure` via `FigureCanvasTkAgg` (zero `matplotlib.pyplot` global state), supporting `load_analysis`, `clear`, high-DPI `export_png`, and `save_png_interactive` with injectable `SavePngFn`.
+  * Added `tests/test_ui_charts_panel.py` verifying cleared, full multi-year, and sparse/empty rendering across all 6 axes plus PNG export (`\x89PNG` header verification) headlessly via withdrawn `tk.Tk()`.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.ui.charts_panel`: `FIGURE_SIZE`, `FIGURE_DPI`, `EXPORT_DPI`, `SavePngFn`, `ChartsPanel`.
+  * `focused_financial.ui.charts_plots`: `PCT_SCALE`, `MAX_X_TICKS`, `EMPTY_TITLES`, `draw_empty`, `plot_revenue_ebit`, `plot_cashflow`, `plot_debt_cash`, `plot_roic_roe`, `plot_per_share`, `plot_price_bands`.
