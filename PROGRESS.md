@@ -380,3 +380,11 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * `focused_financial.engine.dividend_universe`: `INDEX_NAME`, `INFO_KEY`, `PRICE_TOLERANCE`, `MAX_NO_PRICE_SHARE`, `LISTING_TTL`, `FUNDS`, `Fund`, `Holding`, `Report`, `Candidate`, `TickerIndex`, `UniverseError`, `list_nport_filings`, `parse_nport_report`, `fetch_nport_report`, `fetch_nport_reports`, `name_key`, `price_matches`, `close_lookup`, `resolve_holdings`, `members_from_matched`, `build_dividend_universe`.
   * `focused_financial.engine.dividend_nport`: N-PORT models, constants, Atom listing, XML parser, and report fetcher.
   * `focused_financial.engine.dividend_ticker_index`: `name_key`, `Candidate`, `TickerIndex`.
+
+### Issue #70 — Implement resumable, cancellable chunked batch runner (`engine/batch.py`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added `src/focused_financial/engine/batch.py` (217 lines) defining documented batch constants (`DEFAULT_WORKERS = 3`, `CHUNK_SIZE = 50`, `DEFAULT_MAX_AGE_HOURS = 24.0`, `MAX_SURFACED_ERRORS = 50`), frozen `BatchOptions` (concurrency, chunk size, reuse age, optional `on_progress` snapshot callback, optional `analyze_fn` hook), `BatchProgress` (with deterministic `eta_seconds(now=...)`, thread-safe `snapshot()`, and `to_dict(now=...)`), and `run_batch` (normalizing/deduplicating tickers, skipping fresh `ENGINE_VERSION`-matching stored summaries unless `reanalyze=True`, chunked `prefetch_fn` calls, bounded `ThreadPoolExecutor`, `threading.Event` cancellation checks, per-ticker error isolation, and safe progress callbacks).
+  * Added `tests/test_batch.py` verifying ETA/serialization bounds, fresh-analysis reuse skipping vs. stale/old-version/reanalyze overrides, chunked prefetch calls, partial error isolation (`AnalysisError`, `SecClientError`, unexpected errors), safe callback exception handling, and mid-batch/pre-cancelled `threading.Event` stops offline.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.batch`: `DEFAULT_WORKERS`, `CHUNK_SIZE`, `DEFAULT_MAX_AGE_HOURS`, `MAX_SURFACED_ERRORS`, `BatchOptions`, `BatchProgress`, `run_batch`.
