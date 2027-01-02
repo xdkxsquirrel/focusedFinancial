@@ -504,3 +504,15 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * `focused_financial.ui.ranking_view`: `RankingView`, `CustomTickersLauncher`, `WhyDialogLauncher`.
   * `focused_financial.ui.ranking_filters`: `RankingFilter`, `RANKING_COLS`, `UNIVERSE_OPTIONS`, `DECISION_OPTIONS`, `collect_sectors`, `filter_ranked_rows`, `format_judgment_cell`, `ranked_tree_rows`, `format_batch_status`.
   * `focused_financial.ui.ranking_bars`: `BatchBarHandlers`, `BatchControlBar`, `RankingFilterBar`.
+
+### Issue #89 — Implement Dividend ETFs (SCHD/VIG/VYM) screener view (`ui/dividends_format.py`, `ui/dividends_bars.py`, `ui/dividends_view.py`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added `src/focused_financial/ui/dividends_format.py` (205 lines) implementing pure `filter_dividend_rows(rows, *, min_yield=DIVIDEND_MIN_YIELD, fund="ALL", query="", decision="ALL")`, `parse_min_yield_pct`, `format_funds_cell`, `format_universe_meta`, `DIVIDEND_COLS`, `dividend_tree_rows`, and `format_dividend_detail` (surfacing 10-K cross-check warnings, yield price notes, recent special dividends, and notes).
+  * Added `src/focused_financial/ui/dividends_bars.py` (123 lines) implementing `DividendActionBar` (`Refresh SCHD / VIG / VYM (N-PORT)`, `Analyze Qualifying Holdings`, `View Unmatched Holdings (N)`, `Stop`, `ttk.Progressbar`, and live status) and `DividendFilterBar` (stored N-PORT report dates strip, Min Yield % spinbox defaulting to `DIVIDEND_MIN_YIELD * 100`, ETF selector, Decision dropdown, Search input, and row count).
+  * Added `src/focused_financial/ui/dividends_view.py` (236 lines) implementing `DividendsView(ttk.Frame)` composing `DividendActionBar`, `DividendFilterBar`, `SortableTreeview`, and read-only bottom detail strip with background `WorkerController` execution for N-PORT refresh (`refresh_dividends`) and batch analysis + 10-K cross-check (`run_batch_screen` + `finish_dividends`), `UnmatchedHoldingsDialog` launch, `refresh_table()`, and double-click `on_open_ticker(ticker)` navigation.
+  * Added `tests/test_ui_dividends_view.py` verifying `filter_dividend_rows`, detail-strip formatting, stored N-PORT metadata & unmatched dialog wiring, selection detail updates, double-click navigation, and background refresh + analyze/10-K finish headlessly via withdrawn `tk.Tk()`.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.ui.dividends_view`: `DividendsView`, `UnmatchedLauncher`.
+  * `focused_financial.ui.dividends_format`: `DEFAULT_MIN_YIELD_PCT`, `DIVIDEND_COLS`, `FUND_OPTIONS`, `PCT_SCALE`, `filter_dividend_rows`, `parse_min_yield_pct`, `format_funds_cell`, `format_universe_meta`, `dividend_tree_rows`, `format_dividend_detail`.
+  * `focused_financial.ui.dividends_bars`: `DividendBarHandlers`, `DividendActionBar`, `DividendFilterBar`.
