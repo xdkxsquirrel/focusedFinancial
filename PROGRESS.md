@@ -526,3 +526,15 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.ui.analyze_view`: `AnalyzeView`, `WhyDialogLauncher`.
   * `focused_financial.ui.analyze_header`: `AnalyzeBarHandlers`, `AnalyzeHeader`, `effective_banner_info`.
+
+### Issue #91 — Implement `MainWindow` desktop shell and live Tkinter startup wiring (`ui/main_window.py`, `app.py`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added `src/focused_financial/ui/main_window.py` (189 lines) defining `DEFAULT_WINDOW_TITLE`, `DEFAULT_GEOMETRY` (`1360x860`), `MIN_WIDTH` (`1024`), `MIN_HEIGHT` (`680`), `MainWindow(ttk.Frame)` (applying `apply_dark_theme`, hosting the top header with version badge & clickable missing-SEC-identity amber warning strip, primary 4-tab `ttk.Notebook` across `Analyze Company`, `S&P 500 & Ranking`, `Dividend ETFs`, and `Rules & Settings`, cross-tab `open_ticker` / `open_settings_tab` / refresh hooks, bottom DB path & worker status bar, and clean `shutdown()`), and `launch_desktop_app(context)` wired with `WM_DELETE_WINDOW`.
+  * Updated `src/focused_financial/app.py` (157 lines) to lazily import and invoke `launch_desktop_app(context)` when `--headless-smoke` is not passed, keeping `--headless-smoke` fast and pure-engine-verified.
+  * Updated `tests/test_app_smoke.py` to test default `main()` GUI launch via monkeypatch alongside subprocess `--headless-smoke` verification.
+  * Added `tests/test_ui_main_window.py` verifying headless 4-tab shell assembly, missing-identity warning toggle on settings save, cross-tab `open_ticker` navigation from Ranking & Dividends into Tab 1, DB path status readout, and clean `shutdown()` via withdrawn `tk.Tk()`.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.ui.main_window`: `DEFAULT_WINDOW_TITLE`, `DEFAULT_GEOMETRY`, `MIN_WIDTH`, `MIN_HEIGHT`, `MainWindow`, `launch_desktop_app`.
+  * Live desktop application entrypoint: `.venv\Scripts\python.exe -m focused_financial` (with `--headless-smoke` preserved for automated verification).
+  * Milestone 5 (`epic:tkinter-desktop-ui`) complete across dark theme, reusable widgets, thread-safe `WorkerController` & `DesktopServices`, modal dialogs, 6-panel Matplotlib charts, qualitative judgment & SEC management panels, rules & settings, gate audit panels, offline valuation workbench, S&P 500 batch ranking, SCHD/VIG/VYM dividend screener, Analyze Company 7-tab view, and `MainWindow` live Tkinter startup. Ready for Milestone 6 (`epic:pyinstaller-release`).

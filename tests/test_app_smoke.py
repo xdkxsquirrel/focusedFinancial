@@ -11,6 +11,7 @@ import pytest
 from focused_financial.app import (
     EXIT_FAILURE,
     EXIT_OK,
+    AppContext,
     CliOptions,
     build_app_context,
     main,
@@ -62,9 +63,20 @@ def test_headless_smoke_detects_missing_cache_directory(
     assert "missing cache dir" in captured.err
 
 
-def test_main_default_and_headless_smoke_subprocess(tmp_path: Path) -> None:
-    """Verify main() default mode and live `python -m focused_financial --headless-smoke`."""
-    assert main(["--data-dir", str(tmp_path / "default_run")]) == EXIT_OK
+def test_main_default_and_headless_smoke_subprocess(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verify main() launches desktop UI by default and --headless-smoke exits 0 in subprocess."""
+    launched_dirs: list[Path] = []
+
+    def _fake_launch(context: AppContext) -> int:
+        launched_dirs.append(context.paths.data_dir)
+        return EXIT_OK
+
+    monkeypatch.setattr("focused_financial.ui.main_window.launch_desktop_app", _fake_launch)
+    default_dir = tmp_path / "default_run"
+    assert main(["--data-dir", str(default_dir)]) == EXIT_OK
+    assert launched_dirs == [default_dir]
 
     smoke_dir = tmp_path / "subprocess_smoke"
     completed = subprocess.run(
