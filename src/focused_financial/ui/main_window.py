@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import contextlib
 import tkinter as tk
 from tkinter import ttk
 from typing import Any
 
 from focused_financial import __version__
 from focused_financial.app import AppContext
+from focused_financial.engine.assets import app_icon_path, app_png_icon_path
 from focused_financial.engine.config import AppConfig
+from focused_financial.engine.paths import RuntimePaths
 from focused_financial.ui.analyze_view import AnalyzeView
 from focused_financial.ui.dividends_view import DividendsView
 from focused_financial.ui.ranking_view import RankingView
@@ -161,12 +164,31 @@ class MainWindow(ttk.Frame):
         self.refresh_status()
 
 
+def _apply_window_icon(root: tk.Tk, paths: RuntimePaths) -> tk.PhotoImage | None:
+    """Attach the bundled .ico (or PNG fallback) window icon gracefully when available."""
+    win: Any = root
+    ico = app_icon_path(paths)
+    if ico is not None:
+        with contextlib.suppress(tk.TclError):
+            win.iconbitmap(default=str(ico))
+            return None
+    png = app_png_icon_path(paths)
+    if png is not None:
+        with contextlib.suppress(tk.TclError):
+            img = tk.PhotoImage(file=str(png))
+            win.iconphoto(True, img)
+            return img
+    return None
+
+
 def launch_desktop_app(context: AppContext) -> int:
     """Create the native Tkinter root window, mount MainWindow, and run the UI event loop."""
     root = tk.Tk()
     root.title(f"{DEFAULT_WINDOW_TITLE} v{__version__}")
     root.geometry(DEFAULT_GEOMETRY)
     root.minsize(MIN_WIDTH, MIN_HEIGHT)
+    # Keep a local reference alive across mainloop() when PNG fallback iconphoto is used.
+    _icon_ref = _apply_window_icon(root, context.paths)
     shell = MainWindow(root, context)
     shell.pack(fill="both", expand=True)
 

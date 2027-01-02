@@ -538,3 +538,14 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * `focused_financial.ui.main_window`: `DEFAULT_WINDOW_TITLE`, `DEFAULT_GEOMETRY`, `MIN_WIDTH`, `MIN_HEIGHT`, `MainWindow`, `launch_desktop_app`.
   * Live desktop application entrypoint: `.venv\Scripts\python.exe -m focused_financial` (with `--headless-smoke` preserved for automated verification).
   * Milestone 5 (`epic:tkinter-desktop-ui`) complete across dark theme, reusable widgets, thread-safe `WorkerController` & `DesktopServices`, modal dialogs, 6-panel Matplotlib charts, qualitative judgment & SEC management panels, rules & settings, gate audit panels, offline valuation workbench, S&P 500 batch ranking, SCHD/VIG/VYM dividend screener, Analyze Company 7-tab view, and `MainWindow` live Tkinter startup. Ready for Milestone 6 (`epic:pyinstaller-release`).
+
+### Issue #104 — Add bundled Windows app icon, PE version metadata, and frozen-safe asset loader (`packaging/assets/`, `packaging/version_info.txt`, `engine/assets.py`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added bundled read-only desktop icon assets `packaging/assets/focused_financial.png` (256×256 PNG) and `packaging/assets/focused_financial.ico` (multi-size 16–256px Windows ICO) plus Windows PE `VSVersionInfo` metadata in `packaging/version_info.txt` matching `focused_financial.__version__` (`0.1.0`, `FocusedFinancial.exe`).
+  * Added `src/focused_financial/engine/assets.py` (61 lines) implementing `ASSETS_REL_DIR`, `APP_ICO_NAME`, `APP_PNG_NAME`, traversal-guarded `resolve_asset_path(paths, filename)` strictly resolving under `paths.bundle_dir` (`sys._MEIPASS` when frozen, repo root in source checkouts), `app_icon_path`, and `app_png_icon_path` with zero GUI imports.
+  * Updated `src/focused_financial/ui/main_window.py` (211 lines) with `_apply_window_icon` applying the bundled `.ico` (with PNG `iconphoto` fallback) gracefully in `launch_desktop_app`.
+  * Added `tests/test_assets.py` verifying committed ICO/PNG headers, `version_info.txt` alignment, simulated frozen `_MEIPASS` asset resolution, traversal rejection, and graceful headless icon attachment.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.assets`: `ASSETS_REL_DIR`, `APP_ICO_NAME`, `APP_PNG_NAME`, `resolve_asset_path`, `app_icon_path`, `app_png_icon_path`.
+  * Bundled read-only resources: `packaging/assets/focused_financial.ico`, `packaging/assets/focused_financial.png`, `packaging/version_info.txt`.
