@@ -572,3 +572,14 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * `packaging/focused_financial.spec` — version-controlled PyInstaller build spec.
   * `packaging/entrypoint.py` — PyInstaller launcher entrypoint.
   * `packaging/build_exe.py` — automated build + SHA-256 + `--headless-smoke` verification CLI (`sha256_file`, `build_executable`, `smoke_test_executable`, `main`).
+
+### Issue #107 — Add compiled `FocusedFinancial.exe` integration tests for portable, LocalAppData, and zero-Python PATH modes (`tests/test_exe_release.py`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added `tests/test_exe_release.py` (138 lines) verifying the compiled `FocusedFinancial.exe` binary end-to-end when `FOCUSED_FINANCIAL_TEST_EXE` is set (and skipping cleanly in 0.10s during fast unit runs when unset):
+    * `_isolated_env` strips `PYTHONHOME`, `PYTHONPATH`, `VIRTUAL_ENV`, `FOCUSED_FINANCIAL_DATA_DIR`, and all Python/venv `PATH` entries to simulate a target Windows PC with zero Python installed.
+    * `test_exe_headless_smoke_data_dir_override_and_zero_python_path` verifies `--headless-smoke --data-dir <tmp>` initializes WAL `valuation.db` (all 7 tables), `sec_cache/`, and `logs/focused_financial.log` (`headless smoke OK`, `gui=ok`).
+    * `test_exe_portable_mode_uses_sibling_data_dir` verifies a sibling `data/` directory beside a copied `FocusedFinancial.exe` captures all mutable data without touching `LOCALAPPDATA`.
+    * `test_exe_standard_mode_uses_localappdata_not_exe_dir` verifies standard frozen mode writes strictly into `%LOCALAPPDATA%\FocusedFinancial\` with zero files written beside the `.exe`.
+* **Public Interfaces / Verification Suites Available:**
+  * `tests/test_exe_release.py` — activated via `$env:FOCUSED_FINANCIAL_TEST_EXE = (Resolve-Path dist\FocusedFinancial.exe).Path` in local release checks and Windows CI.
