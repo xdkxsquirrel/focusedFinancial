@@ -477,11 +477,18 @@ flowchart LR
     PORT -->|"No"| LOCAL["%LOCALAPPDATA%/FocusedFinancial/"]
 ```
 
+### Running the Standalone Executable (End Users)
+
+1. Download `FocusedFinancial.exe` (and optional `SHA256SUMS.txt`) from the repository's **GitHub Releases** page, or build it locally via `.venv\Scripts\python.exe packaging\build_exe.py`.
+2. **Standard Mode (Default):** Double-click `FocusedFinancial.exe` from any folder. All writable data (`valuation.db`, `sec_cache/`, `settings.json`, `logs/focused_financial.log`) is stored cleanly under `%LOCALAPPDATA%\FocusedFinancial\`.
+3. **Portable Mode (USB / Self-Contained Folder):** Create an empty `data/` folder right beside `FocusedFinancial.exe` before launching. Focused Financial automatically detects `./data/` and stores all runtime files inside it without touching `%LOCALAPPDATA%`.
+4. **First-Time SEC EDGAR Setup:** Open **Tab 4: Rules & Settings**, enter your SEC fair-access identity (`Name email@domain.com`), and click **Save Settings**.
+
 ### Key PyInstaller Design Guarantees
 
-* **Zero Python Prerequisite:** Bundles the Python runtime, Tcl/Tk (`tkinter`/`ttk`), SQLite, Matplotlib TkAgg backend, and HTTP/TLS certificates inside `FocusedFinancial.exe`.
-* **Safe Read-Only vs. Writable Paths:** Read-only UI assets load from `sys._MEIPASS`; mutable data (`valuation.db`, `sec_cache/`, `settings.json`, logs) never touches temporary extraction folders—defaulting to `%LOCALAPPDATA%\FocusedFinancial\` (or a portable sibling `data/` directory if present, or `FOCUSED_FINANCIAL_DATA_DIR`).
-* **Automated Executable Verification:** Running `dist\FocusedFinancial.exe --headless-smoke` verifies every bundled import, SQLite schema migration, and headless Tkinter bootstrap/teardown, exiting `0`.
+* **Zero Python Prerequisite:** Bundles the Python runtime, Tcl/Tk (`tkinter`/`ttk`), SQLite, Matplotlib `TkAgg` backend, icon assets, and `certifi` TLS certificates inside `FocusedFinancial.exe` — verified under a stripped, Python-free `PATH`.
+* **Safe Read-Only vs. Writable Paths:** Read-only UI assets load from `sys._MEIPASS`; mutable data (`valuation.db`, `sec_cache/`, `settings.json`, `logs/`) never touches temporary extraction folders—defaulting to `%LOCALAPPDATA%\FocusedFinancial\` (or a portable sibling `data/` directory if present, or `FOCUSED_FINANCIAL_DATA_DIR`).
+* **Automated Executable Verification:** Running `dist\FocusedFinancial.exe --headless-smoke` verifies SQLite WAL tables, writable directories, bundled icon assets, and headless Tkinter + Matplotlib bootstrap/teardown, exiting `0`.
 
 ---
 
@@ -524,22 +531,22 @@ stateDiagram-v2
 
 ---
 
-## Implementation Roadmap
+## Implementation Roadmap (v0.1.0 Complete)
 
-Work will be planned and executed across six crisp milestones via atomic GitHub Issues:
+All six milestones have been delivered and verified via atomic GitHub Issues:
 
-1. **Milestone 1 — Foundation & Clean-Code Guardrails (`epic:bootstrap-foundation`)**
-   * `pyproject.toml` (Ruff, Mypy, Pytest config), package layout (`src/focused_financial/`), retire legacy prototype scripts, frozen-aware runtime path resolver, `models.py` / `config.py`, SQLite WAL `Store`, and `tests/test_architecture_guardrails.py`.
-2. **Milestone 2 — SEC EDGAR Client, Parsers & Mandatory Gates (`epic:sec-gates`)**
+1. **Milestone 1 — Foundation & Clean-Code Guardrails (`epic:bootstrap-foundation`) — Complete**
+   * `pyproject.toml` (Ruff, Mypy, Pytest config), package layout (`src/focused_financial/`), frozen-aware runtime path resolver, `models.py` / `config.py`, SQLite WAL `Store`, and `tests/test_architecture_guardrails.py`.
+2. **Milestone 2 — SEC EDGAR Client, Parsers & Mandatory Gates (`epic:sec-gates`) — Complete**
    * Rate-limited `SecClient` + 1.5 GB gzip disk cache, submissions/filing index, XBRL `CompanyFacts`, SEC `FilingSummary.xml` R-page statement parser, Debt & TTM FCF calculator, split/share-count reconciler, company classifier, Governance dual-class/controlled scanner, and `gates.py` + `decision.py`.
-3. **Milestone 3 — Valuation, Scoring, Judgment & Export (`epic:valuation-and-judgment`)**
+3. **Milestone 3 — Valuation, Scoring, Judgment & Export (`epic:valuation-and-judgment`) — Complete**
    * 10-year FCFE DCF & DDM models, Town Sticker Price / Payback Time / Reverse DCF, Big Five & Section 14 red flags, 100-point investability ranking, plain-English decision explainer, append-only qualitative judgment tracker, 8-K/Form 4/proxy management loader, and Markdown worksheet exporter.
-4. **Milestone 4 — Batch Screeners: S&P 500 & Dividend ETFs (`epic:batch-screeners`)**
+4. **Milestone 4 — Batch Screeners: S&P 500 & Dividend ETFs (`epic:batch-and-dividends`) — Complete**
    * Optional `yfinance` market provider, S&P 500 constituent loader, Form N-PORT ETF holdings parser & price-confirmed ticker matcher (SCHD, VIG, VYM), smart annual dividend/yield engine, and resumable chunked `BatchRunner`.
-5. **Milestone 5 — Native Tkinter Desktop Workstation (`epic:tkinter-desktop-ui`)**
+5. **Milestone 5 — Native Tkinter Desktop Workstation (`epic:tkinter-desktop-ui`) — Complete**
    * Dark `ttk` theme, thread-safe `WorkerController` (`queue.Queue` + `root.after`), `MainWindow`, Single-Company Analyzer (all 7 sub-tabs + manual override modals), 6-panel embedded Matplotlib chart suite, S&P 500 Ranking Treeview, Dividend ETFs view, and Rules & Settings screen.
-6. **Milestone 6 — PyInstaller Standalone `.exe` & Release Polish (`epic:pyinstaller-release`)**
-   * `packaging/focused_financial.spec`, app icon & Windows metadata, `--headless-smoke` end-to-end `.exe` verification, portable vs. `%LOCALAPPDATA%` storage tests, and final release checklist.
+6. **Milestone 6 — PyInstaller Standalone `.exe` & Release Polish (`epic:pyinstaller-release`) — Complete**
+   * `packaging/focused_financial.spec`, app icon & Windows PE version metadata, rotating file logging & windowed-safe streams, `--headless-smoke` & `tests/test_exe_release.py` frozen binary verification (portable, `%LOCALAPPDATA%`, and zero-Python `PATH`), and Windows CI/Release GitHub Actions workflow.
 
 ---
 
@@ -547,11 +554,11 @@ Work will be planned and executed across six crisp milestones via atomic GitHub 
 
 ### SEC EDGAR Identity (Required by SEC Fair Access)
 
-SEC EDGAR requires a contact identity (`Name email@domain.com`) in every HTTP `User-Agent` header. Focused Financial will resolve it in order:
+SEC EDGAR requires a contact identity (`Name email@domain.com`) in every HTTP `User-Agent` header. Focused Financial resolves it in order:
 1. `EDGAR_IDENTITY` environment variable (e.g., `Jane Doe jane@example.com`).
 2. `"edgar_identity"` in the app's `settings.json` (editable directly in the **Rules & Settings** tab).
 
-### Planned Development Commands (Windows PowerShell)
+### Development, Packaging & Release Commands (Windows PowerShell)
 
 ```powershell
 # 1. Create and populate the development virtual environment
@@ -559,17 +566,23 @@ python -m venv .venv
 .venv\Scripts\python.exe -m pip install -e ".[dev]"
 
 # 2. Run quality gates (lint, format, types, unit tests + AST guardrails)
-.venv\Scripts\python.exe -m ruff check src tests
-.venv\Scripts\python.exe -m ruff format --check src tests
+.venv\Scripts\python.exe -m ruff check src tests packaging/entrypoint.py packaging/build_exe.py
+.venv\Scripts\python.exe -m ruff format --check src tests packaging/entrypoint.py packaging/build_exe.py
 .venv\Scripts\python.exe -m mypy src
 .venv\Scripts\python.exe -m pytest -v
 
 # 3. Launch desktop application from source
 .venv\Scripts\python.exe -m focused_financial
 
-# 4. Build and smoke-test the standalone Windows executable
+# 4. Build, checksum, and smoke-test the standalone Windows executable
+.venv\Scripts\python.exe packaging\build_exe.py
+# Or invoke PyInstaller directly:
 .venv\Scripts\python.exe -m PyInstaller --noconfirm --clean packaging/focused_financial.spec
 dist\FocusedFinancial.exe --headless-smoke
+
+# 5. Run full frozen-binary integration suite (portable, LocalAppData, zero-Python PATH)
+$env:FOCUSED_FINANCIAL_TEST_EXE = (Resolve-Path dist\FocusedFinancial.exe).Path
+.venv\Scripts\python.exe -m pytest tests\test_exe_release.py -v
 ```
 
 ### Known Scope & Analytical Limits
@@ -578,4 +591,3 @@ dist\FocusedFinancial.exe --headless-smoke
 * **Non-Automated Balance-Sheet Checks:** Debt maturity schedules, covenants, off-balance-sheet guarantees, one-off exceptional cash inflows, and post-balance-sheet financing remain human checklist items displayed explicitly inside each gate panel.
 * **Pattern-Based Governance Verification:** Filing text scanning catches declared controlled companies, dual-class voting structures, and non-voting public classes; ambiguous multi-class structures stay `UNVERIFIED` until you record a dated determination.
 * **Dated Mechanical Starting Assumptions:** Default DCF/DDM assumptions are transparent starting points, never forecasts. Always review cyclicality flags (`> 25%` off 3-year average FCF) and record your own normalized inputs and qualitative review before acting.
-* **Legacy Prototype Notice:** Earlier prototype scripts currently in the repository root (`main.py`, `get_data.py`, `process_data.py`, `graph.py`, `edgarScraper/`, `graphDisplay/`) will be cleanly retired during Milestone 1.
