@@ -549,3 +549,13 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.assets`: `ASSETS_REL_DIR`, `APP_ICO_NAME`, `APP_PNG_NAME`, `resolve_asset_path`, `app_icon_path`, `app_png_icon_path`.
   * Bundled read-only resources: `packaging/assets/focused_financial.ico`, `packaging/assets/focused_financial.png`, `packaging/version_info.txt`.
+
+### Issue #105 — Add rotating file logging, windowed-safe streams, and full Tk/Matplotlib `--headless-smoke` checks (`engine/logging_setup.py`, `app.py`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added `src/focused_financial/engine/logging_setup.py` (104 lines) implementing `LOGGER_NAME`, `LOG_FILENAME`, `MAX_LOG_BYTES` (2 MB), `LOG_BACKUP_COUNT` (3), duplicate-free/retargetable UTF-8 `configure_logging(logs_dir)`, `--windowed`-safe `safe_write(stream, message)` (no-oping when `sys.stdout`/`sys.stderr` are `None`), and `install_excepthook()` recording uncaught exceptions into `logs/focused_financial.log`.
+  * Updated `src/focused_financial/app.py` (189 lines) to configure rotating logging in `build_app_context`, install the crash logger in `main()`, use `safe_write` for all CLI streams, and expand `run_headless_smoke` to verify SQLite WAL + all 7 tables, writable `sec_cache/` & `logs/` dirs (distinct from `bundle_dir`), bundled `.ico` asset presence, and headless Tkinter dark theme + Matplotlib `FigureCanvasTkAgg` (`ChartsPanel`) bootstrap & teardown.
+  * Added `tests/test_logging_smoke.py` and updated `tests/test_app_smoke.py` verifying rotating log file creation/retargeting, `sys.stdout=None` / `sys.stderr=None` safety, uncaught exception logging, missing-icon failure detection, and full subprocess `--headless-smoke` verification (`gui=ok` + `logs/focused_financial.log`).
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.engine.logging_setup`: `LOGGER_NAME`, `LOG_FILENAME`, `MAX_LOG_BYTES`, `LOG_BACKUP_COUNT`, `LOG_FORMAT`, `configure_logging`, `safe_write`, `install_excepthook`.
+  * `focused_financial.app`: `EXPECTED_CHART_PANELS` + hardened `run_headless_smoke`.
