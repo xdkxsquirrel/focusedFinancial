@@ -95,5 +95,7 @@ def test_main_default_and_headless_smoke_subprocess(
 
     assert completed.returncode == EXIT_OK, completed.stderr
     assert "headless smoke OK" in completed.stdout
+    assert "gui=ok" in completed.stdout
     assert (smoke_dir / "valuation.db").is_file()
     assert (smoke_dir / "sec_cache").is_dir()
+    assert (smoke_dir / "logs" / "focused_financial.log").is_file()
