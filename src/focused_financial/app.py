@@ -151,8 +151,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if options.headless_smoke:
         return run_headless_smoke(context)
 
-    print(
-        f"Focused Financial {__version__} initialized "
-        f"(data_dir={context.paths.data_dir}); desktop UI launches in Milestone 5."
-    )
-    return EXIT_OK
+    # Lazy import keeps --headless-smoke fast and independent of GUI window startup.
+    from focused_financial.ui.main_window import launch_desktop_app
+
+    return launch_desktop_app(context)
