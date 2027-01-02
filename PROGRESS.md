@@ -516,3 +516,13 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
   * `focused_financial.ui.dividends_view`: `DividendsView`, `UnmatchedLauncher`.
   * `focused_financial.ui.dividends_format`: `DEFAULT_MIN_YIELD_PCT`, `DIVIDEND_COLS`, `FUND_OPTIONS`, `PCT_SCALE`, `filter_dividend_rows`, `parse_min_yield_pct`, `format_funds_cell`, `format_universe_meta`, `dividend_tree_rows`, `format_dividend_detail`.
   * `focused_financial.ui.dividends_bars`: `DividendBarHandlers`, `DividendActionBar`, `DividendFilterBar`.
+
+### Issue #90 — Implement Analyze Company view composing banner, KPIs, gates, and 7 detail sub-tabs (`ui/analyze_header.py`, `ui/analyze_view.py`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added `src/focused_financial/ui/analyze_header.py` (177 lines) implementing `AnalyzeBarHandlers`, `effective_banner_info` (enforcing Part A `DO NOT INVEST - YOUR JUDGMENT` override when latest review has a 1/5 score while preserving the mechanical decision text), and `AnalyzeHeader(ttk.Frame)` composing the Return-bound ticker search & action bar (`Analyze`, `Force Refresh`, `Why Decision?`, `Export Worksheet`), semantic decision `StatusBadge` banner, and 6 summary KPI `StatCard`s (`Price`, `Base Value`, `MoS Buy Limit`, `Debt / TTM FCF`, `Investability Score`, `Dividend Yield`).
+  * Added `src/focused_financial/ui/analyze_view.py` (276 lines) implementing `AnalyzeView(ttk.Frame)` composing `AnalyzeHeader`, `GateAuditPanels` (re-analyzing after manual gate edits), and the 7-tab Company Detail `ttk.Notebook` (`Valuation`, `Score Breakdown`, `Judgment & Management` combining `JudgmentPanel` + `ManagementPanel`, `Big Five & Red Flags`, `10-Year History`, `Charts`, and `Audit Log & Export`), with live offline recalculation refresh, instant Part A judgment banner refresh, `open_ticker(ticker, *, auto_analyze=True)`, `WhyDecisionDialog`, and Markdown worksheet export.
+  * Added `tests/test_ui_analyze_view.py` verifying all 7 sub-tabs in order, stored `open_ticker` loading, Part A failing-judgment banner override, live offline valuation recalculation (`WATCH_LIST -> CANDIDATE`), worksheet export, and background `open_ticker` SEC fetching headlessly via withdrawn `tk.Tk()`.
+* **Public Interfaces / Modules Available:**
+  * `focused_financial.ui.analyze_view`: `AnalyzeView`, `WhyDialogLauncher`.
+  * `focused_financial.ui.analyze_header`: `AnalyzeBarHandlers`, `AnalyzeHeader`, `effective_banner_info`.
