@@ -559,3 +559,16 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
 * **Public Interfaces / Modules Available:**
   * `focused_financial.engine.logging_setup`: `LOGGER_NAME`, `LOG_FILENAME`, `MAX_LOG_BYTES`, `LOG_BACKUP_COUNT`, `LOG_FORMAT`, `configure_logging`, `safe_write`, `install_excepthook`.
   * `focused_financial.app`: `EXPECTED_CHART_PANELS` + hardened `run_headless_smoke`.
+
+### Issue #106 — Add PyInstaller standalone Windows `.exe` spec, launcher, and build helper (`packaging/focused_financial.spec`, `packaging/entrypoint.py`, `packaging/build_exe.py`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added `packaging/entrypoint.py` (8 lines) thin top-level PyInstaller launcher invoking `focused_financial.app.main`.
+  * Added `packaging/focused_financial.spec` configuring a `--onefile --windowed` (`console=False`, `upx=False`) Windows executable `dist/FocusedFinancial.exe` bundling `packaging/assets/` (`focused_financial.ico`, `focused_financial.png`), `packaging/version_info.txt`, `certifi` CA bundle, `matplotlib.backends.backend_tkagg`, `tkinter`, `sqlite3`, `focused_financial`, and `yfinance` while excluding dev/unused GUI frameworks (`PyQt5/6`, `PySide2/6`, `wx`, `IPython`, `jupyter`, `pytest`, `mypy`, `ruff`).
+  * Added `packaging/build_exe.py` (74 lines) compiling `dist/FocusedFinancial.exe`, computing its size & SHA-256 checksum, and verifying the compiled binary via `--headless-smoke --data-dir <temp>` (checking exit `0`, `valuation.db`, and `"headless smoke OK"` in `logs/focused_financial.log`).
+  * Added `tests/test_packaging_spec.py` statically validating `entrypoint.py`, `build_exe.py`, and `focused_financial.spec`.
+  * Verified live PyInstaller build (`dist\FocusedFinancial.exe`, 60.80 MB) and `dist\FocusedFinancial.exe --headless-smoke` exit code `0` (`tables=7, gui=ok`), while keeping `dist/` and `build/` gitignored.
+* **Public Interfaces / Packaging Artifacts Available:**
+  * `packaging/focused_financial.spec` — version-controlled PyInstaller build spec.
+  * `packaging/entrypoint.py` — PyInstaller launcher entrypoint.
+  * `packaging/build_exe.py` — automated build + SHA-256 + `--headless-smoke` verification CLI (`sha256_file`, `build_executable`, `smoke_test_executable`, `main`).
