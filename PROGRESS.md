@@ -583,3 +583,13 @@ Append-only log of completed tasks, architectural decisions, public interfaces, 
     * `test_exe_standard_mode_uses_localappdata_not_exe_dir` verifies standard frozen mode writes strictly into `%LOCALAPPDATA%\FocusedFinancial\` with zero files written beside the `.exe`.
 * **Public Interfaces / Verification Suites Available:**
   * `tests/test_exe_release.py` — activated via `$env:FOCUSED_FINANCIAL_TEST_EXE = (Resolve-Path dist\FocusedFinancial.exe).Path` in local release checks and Windows CI.
+
+### Issue #108 — Add Windows CI/Release GitHub Actions workflow and v0.1.0 release documentation (`.github/workflows/ci-release.yml`, `README.md`)
+* **Date:** 2027-01-01
+* **Changes:**
+  * Added `.github/workflows/ci-release.yml` running on `windows-latest` for PRs, pushes to `main`, `v*` semver tags, and `workflow_dispatch`: runs `ruff check`, `ruff format --check`, `mypy src`, `pytest -v`, builds `dist\FocusedFinancial.exe` via `packaging/focused_financial.spec`, runs `dist\FocusedFinancial.exe --headless-smoke` + `tests/test_exe_release.py`, generates `dist\SHA256SUMS.txt`, uploads `FocusedFinancial-win64` artifacts, and publishes GitHub Releases automatically on `v*` tags (`permissions: contents: write` scoped strictly to the release job).
+  * Updated `README.md` to reflect the completed v0.1.0 desktop application and standalone Windows `.exe` end-user Standard (`%LOCALAPPDATA%\FocusedFinancial\`) vs. Portable (`data/` sibling folder) usage, local `packaging/build_exe.py` / `PyInstaller` commands, and frozen binary verification instructions, while preserving all Mermaid diagrams and retiring stale pre-Milestone-1 prototype/planned notes.
+  * Added `tests/test_release_workflow.py` validating `.github/workflows/ci-release.yml` mandatory checks and `README.md` v0.1.0 alignment.
+* **Public Interfaces / Release Pipeline Complete:**
+  * `.github/workflows/ci-release.yml` — automated Windows CI, frozen `.exe` verification, artifact upload, and `v*` tag GitHub Release publishing.
+  * **Milestone 6 (`epic:pyinstaller-release`) complete** — all 6 roadmap milestones (`v0.1.0`) delivered and verified end-to-end.
